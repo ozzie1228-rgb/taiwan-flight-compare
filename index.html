@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣出發全球機票比價與智慧連假規劃系統 | Taiwan Global Flight</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            aero: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              200: '#bae0fd',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#0c4a6e',
+              900: '#082f49',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: "Noto Sans TC", "Inter", sans-serif;
+      background-color: #f8fafc;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ================= HEADER & NAVIGATION ================= -->
+  <header class="bg-gradient-to-br from-aero-900 via-aero-700 to-sky-700 text-white pb-20 pt-5 px-4 shadow-md">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20 shadow-inner">
+            <i class="fa-solid fa-earth-asia text-xl text-sky-200"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-2xl font-bold tracking-tight">台灣出發全球機票比價與智慧連假規劃</h1>
+              <span class="hidden md:inline-block text-xs font-medium bg-sky-400/25 border border-sky-300/40 text-sky-100 px-2.5 py-0.5 rounded-full">2026–2035+ 動態連假引擎</span>
+            </div>
+            <p class="text-xs sm:text-sm text-sky-100/80">24 家國內外航空・歐美紐澳亞全球航點・官網 / 旅行社 / OTA 三大通路即時比價</p>
+          </div>
+        </div>
+
+        <!-- Main Mode Tabs -->
+        <nav class="flex bg-aero-900/50 p-1 rounded-xl border border-white/15 backdrop-blur-xs">
+          <button type="button" id="tabBtn-search" onclick="switchTab('search')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-aero-800 shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-magnifying-glass"></i><span>機票比價</span>
+          </button>
+          <button type="button" id="tabBtn-budget" onclick="switchTab('budget')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-sky-100 hover:bg-white/10 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-wallet"></i><span>預算找地點/日期</span>
+          </button>
+          <button type="button" id="tabBtn-holiday" onclick="switchTab('holiday')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-sky-100 hover:bg-white/10 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-calendar-check"></i><span>連假請假攻略</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="max-w-7xl w-full mx-auto px-4 -mt-14 flex-1 pb-16">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: FLIGHT SEARCH & COMPARISON                         -->
+    <!-- ========================================================= -->
+    <div id="tabPanel-search">
+      <!-- 1. SEARCH ENGINE CARD -->
+      <section class="bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-6 mb-6">
+        <!-- Top Row: Trip Type, Route Mode & Season Pill -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+              <button id="btnRoundTrip" type="button" onclick="setTripType('round')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-aero-700 shadow-sm transition">
+                <i class="fa-solid fa-arrows-left-right mr-1"></i>來回
+              </button>
+              <button id="btnOneWay" type="button" onclick="setTripType('oneway')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+                <i class="fa-solid fa-arrow-right mr-1"></i>單程
+              </button>
+            </div>
+
+            <!-- Route Preference Mode -->
+            <select id="routeModeSelect" onchange="runSearch()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm font-semibold text-aero-700 focus:border-aero-500 focus:outline-none">
+              <option value="smart" selected>✈️ 直飛優先（含智慧轉機推薦）</option>
+              <option value="direct">🎯 僅限直飛航班</option>
+              <option value="budget_transfer">💡 預算優先（智慧轉機省錢）</option>
+            </select>
+          </div>
+
+          <div id="selectedSeasonPill" class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Search Form Grid -->
+        <form id="searchForm" onsubmit="handleSearchSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+          <!-- Origin -->
+          <div class="lg:col-span-2">
+            <label for="originSelect" class="block text-xs font-semibold text-slate-500 mb-1">
+              <i class="fa-solid fa-location-dot text-aero-600 mr-1"></i>台灣出發
+            </label>
+            <select id="originSelect" onchange="runSearch()" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-aero-500 focus:bg-white focus:outline-none">
+              <option value="TPE" selected>台北桃園 (TPE)</option>
+              <option value="TSA">台北松山 (TSA)</option>
+              <option value="RMQ">台中清泉崗 (RMQ)</option>
+              <option value="KHH">高雄小港 (KHH)</option>
+            </select>
+          </div>
+
+          <!-- Destination (Grouped Global) -->
+          <div class="lg:col-span-3">
+            <label for="destSelect" class="block text-xs font-semibold text-slate-500 mb-1">
+              <i class="fa-solid fa-plane-arrival text-aero-600 mr-1"></i>全球目的地
+            </label>
+            <select id="destSelect" onchange="runSearch()" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-aero-500 focus:bg-white focus:outline-none">
+              <!-- Populated dynamically by JS -->
+            </select>
+          </div>
+
+          <!-- Departure Date -->
+          <div class="lg:col-span-2">
+            <label for="depDateInput" class="block text-xs font-semibold text-slate-500 mb-1">
+              <i class="fa-regular fa-calendar text-aero-600 mr-1"></i>出發日期
+            </label>
+            <input id="depDateInput" type="date" onchange="handleDateChange('dep')" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-2.5 py-2.5 text-sm font-medium text-slate-800 focus:border-aero-500 focus:bg-white focus:outline-none" />
+          </div>
+
+          <!-- Return Date -->
+          <div id="retDateWrapper" class="lg:col-span-2">
+            <label for="retDateInput" class="block text-xs font-semibold text-slate-500 mb-1 flex items-center justify-between">
+              <span><i class="fa-regular fa-calendar-check text-aero-600 mr-1"></i>回程日期</span>
+              <span id="stayDurationBadge" class="text-[11px] font-bold text-aero-700 bg-aero-50 px-1.5 py-0.2 rounded">5天4夜</span>
+            </label>
+            <input id="retDateInput" type="date" onchange="handleDateChange('ret')" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-2.5 py-2.5 text-sm font-medium text-slate-800 focus:border-aero-500 focus:bg-white focus:outline-none" />
+          </div>
+
+          <!-- Budget & Pax/Cabin -->
+          <div class="lg:col-span-2">
+            <label for="budgetInput" class="block text-xs font-semibold text-slate-500 mb-1">
+              <i class="fa-solid fa-sack-dollar text-emerald-600 mr-1"></i>每人預算上限 (選填)
+            </label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-400">NT$</span>
+              <input id="budgetInput" type="number" step="1000" min="5000" max="150000" placeholder="不限" onchange="syncBudgetFromSearch()" class="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-2.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-aero-500 focus:bg-white focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Search Button -->
+          <div class="lg:col-span-1">
+            <button type="submit" class="w-full bg-aero-600 hover:bg-aero-700 active:scale-[0.98] text-white font-semibold py-2.5 px-3 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass text-sm"></i>
+              <span class="lg:hidden xl:inline">比價</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Quick Stay Duration & Pax/Cabin Bar -->
+        <div class="mt-3.5 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div id="quickDaysBar" class="flex flex-wrap items-center gap-1.5">
+            <span class="text-slate-500 font-medium mr-1">快速設定停留天數：</span>
+            <button type="button" onclick="applyQuickDays(4)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-aero-100 hover:text-aero-700 font-medium transition">4天</button>
+            <button type="button" onclick="applyQuickDays(5)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-aero-100 hover:text-aero-700 font-medium transition">5天</button>
+            <button type="button" onclick="applyQuickDays(7)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-aero-100 hover:text-aero-700 font-medium transition">7天</button>
+            <button type="button" onclick="applyQuickDays(10)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-aero-100 hover:text-aero-700 font-medium transition">10天</button>
+            <button type="button" onclick="applyQuickDays(14)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-aero-100 hover:text-aero-700 font-medium transition">14天</button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 font-medium">人數</span>
+              <select id="paxSelect" onchange="runSearch()" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-semibold text-slate-700">
+                <option value="1" selected>1 位</option>
+                <option value="2">2 位</option>
+                <option value="3">3 位</option>
+                <option value="4">4 位</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 font-medium">艙等</span>
+              <select id="cabinSelect" onchange="runSearch()" class="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-semibold text-slate-700">
+                <option value="economy" selected>經濟艙</option>
+                <option value="business">商務艙</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ANNUAL SEASONALITY BAR CHART -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-chart-column text-aero-600"></i>
+              <span id="annualChartTitle">年度淡旺季與預估均價分佈</span>
+            </h2>
+            <select id="chartYearSelect" onchange="changeYearFromChart(this.value)" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-aero-700">
+              <!-- Populated 2026-2035 -->
+            </select>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-medium">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span>淡季</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-400"></span>平季</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-500"></span>旺季/連假</span>
+          </div>
+        </div>
+        <div id="annualChartContainer" class="grid grid-cols-6 sm:grid-cols-12 gap-2 items-end h-36 pt-6 pb-1 px-1">
+          <!-- Dynamically rendered -->
+        </div>
+      </section>
+
+      <!-- 3. COLLAPSIBLE HEATMAP CALENDAR -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 mb-6 overflow-hidden">
+        <button type="button" onclick="toggleCalendar()" class="w-full px-5 py-4 flex items-center justify-between bg-slate-50/70 hover:bg-slate-100/70 transition text-left">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-aero-100 text-aero-700 flex items-center justify-center">
+              <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-800">跨年份淡旺季票價月曆熱圖（支援區間點選）</h2>
+              <p class="text-xs text-slate-500">自動標示台灣農曆/國曆連假，點選日期可依序設定「出發日 → 回程日」</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-sm font-medium text-aero-600">
+            <span id="calendarToggleText">收合月曆</span>
+            <i id="calendarToggleIcon" class="fa-solid fa-chevron-up transition-transform duration-200"></i>
+          </div>
+        </button>
+
+        <div id="calendarBody" class="p-5 border-t border-slate-200/80">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <button type="button" onclick="changeCalendarMonth(-1)" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-medium text-slate-700 transition">
+              <i class="fa-solid fa-chevron-left mr-1"></i>上個月
+            </button>
+            <div class="flex items-center gap-2">
+              <h3 id="calendarMonthLabel" class="text-base sm:text-lg font-bold text-slate-800">2026 年 12 月</h3>
+              <span id="calendarPickHint" class="text-xs bg-aero-50 text-aero-700 px-2.5 py-0.5 rounded-full font-medium">點選出發日</span>
+            </div>
+            <button type="button" onclick="changeCalendarMonth(1)" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-medium text-slate-700 transition">
+              下個月<i class="fa-solid fa-chevron-right ml-1"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-slate-500 mb-2">
+            <div class="text-rose-500">日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div class="text-aero-600">六</div>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SMART TRANSFER & BUDGET FALLBACK BANNER (Dynamic) -->
+      <div id="smartTransferBanner" class="hidden mb-6 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <!-- Populated when budget is set (shows smart transfer savings OR minimum budget required + cheapest dates) -->
+      </div>
+
+      <!-- 5. RESULTS & SIDEBAR FILTERS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Sidebar Filters -->
+        <aside class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 lg:sticky lg:top-4">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <h2 class="font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-aero-600"></i>條件篩選
+            </h2>
+            <button type="button" onclick="resetFilters()" class="text-xs font-medium text-aero-600 hover:underline">重設全部</button>
+          </div>
+
+          <div class="space-y-3 mb-5 pb-5 border-b border-slate-100">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-sm font-medium text-slate-700">僅顯示直飛航班</span>
+              <input id="filterDirect" type="checkbox" onchange="applyFiltersAndRender()" class="w-4 h-4 rounded text-aero-600 border-slate-300" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-sm font-medium text-slate-700">必須包含託運行李</span>
+              <input id="filterBaggage" type="checkbox" onchange="applyFiltersAndRender()" class="w-4 h-4 rounded text-aero-600 border-slate-300" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-sm font-medium text-emerald-700 font-semibold">僅顯示符合預算</span>
+              <input id="filterBudget" type="checkbox" onchange="applyFiltersAndRender()" class="w-4 h-4 rounded text-emerald-600 border-slate-300" />
+            </label>
+          </div>
+
+          <!-- Channel Filter -->
+          <div class="mb-5 pb-5 border-b border-slate-100">
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">比價通路</h3>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" value="official" checked onchange="applyFiltersAndRender()" class="channel-filter w-4 h-4 rounded text-aero-600 border-slate-300" />
+                <span class="text-sm text-slate-700">航空公司官網</span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" value="agency" checked onchange="applyFiltersAndRender()" class="channel-filter w-4 h-4 rounded text-aero-600 border-slate-300" />
+                <span class="text-sm text-slate-700">台灣在地旅行社</span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" value="ota" checked onchange="applyFiltersAndRender()" class="channel-filter w-4 h-4 rounded text-aero-600 border-slate-300" />
+                <span class="text-sm text-slate-700">國際比價 / OTA 平台</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Airlines -->
+          <div>
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">本航線執飛航空</h3>
+            <div id="airlineFilterList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Results -->
+        <section class="lg:col-span-9">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm text-slate-600">
+              找到 <strong id="resultCount" class="text-aero-700 font-bold text-base">0</strong> 筆航班
+              <span id="routeSummaryBadge" class="ml-2 text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-slate-500">排序：</span>
+              <select id="sortSelect" onchange="applyFiltersAndRender()" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 focus:border-aero-500 focus:outline-none">
+                <option value="smart">智慧推薦（直飛優先）</option>
+                <option value="price">價格最低優先</option>
+                <option value="duration">飛行時間最短</option>
+                <option value="departure">起飛時間最早</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="flightResultsContainer" class="space-y-4">
+            <!-- Dynamically populated -->
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: BUDGET DESTINATION & DATE FINDER                   -->
+    <!-- ========================================================= -->
+    <div id="tabPanel-budget" class="hidden">
+      <section class="bg-white rounded-2xl shadow-lg border border-slate-200/80 p-5 sm:p-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-compass text-aero-600"></i>預算智慧找地點 / 找去回日期
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">輸入每人機票預算，自動搜尋可行國家或最佳去回日期；若超出預算，立即算出最低預算門檻與替代方案</p>
+          </div>
+
+          <!-- Sub-mode Switcher: Find Destinations vs Find Dates -->
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl">
+            <button type="button" id="budgetSubBtn-dest" onclick="setBudgetSubMode('dest')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-aero-700 shadow-sm transition">
+              <i class="fa-solid fa-earth-asia mr-1.5"></i>依預算找可行地點
+            </button>
+            <button type="button" id="budgetSubBtn-date" onclick="setBudgetSubMode('date')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+              <i class="fa-regular fa-calendar-days mr-1.5"></i>鎖定地點找可行日期
+            </button>
+          </div>
+        </div>
+
+        <!-- Common & Mode-Specific Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+          <!-- Origin -->
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-500 mb-1">台灣出發機場</label>
+            <select id="budgetOriginSelect" onchange="runBudgetFinder()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800">
+              <option value="TPE" selected>台北桃園 (TPE)</option>
+              <option value="TSA">台北松山 (TSA)</option>
+              <option value="RMQ">台中清泉崗 (RMQ)</option>
+              <option value="KHH">高雄小港 (KHH)</option>
+            </select>
+          </div>
+
+          <!-- Mode 2 Target Destination (Hidden in Mode 1) -->
+          <div id="budgetTargetDestWrap" class="hidden lg:col-span-3">
+            <label class="block text-xs font-semibold text-slate-500 mb-1">鎖定旅行目的地</label>
+            <select id="budgetTargetDestSelect" onchange="runBudgetFinder()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <!-- Year -->
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-500 mb-1">出發年份</label>
+            <select id="budgetYearSelect" onchange="runBudgetFinder()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800">
+              <!-- Populated 2026-2035 -->
+            </select>
+          </div>
+
+          <!-- Month -->
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-500 mb-1">目標月份</label>
+            <select id="budgetMonthSelect" onchange="runBudgetFinder()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800">
+              <option value="ALL" selected>全年彈性（找最省）</option>
+              <option value="1">1 月</option><option value="2">2 月</option><option value="3">3 月</option>
+              <option value="4">4 月</option><option value="5">5 月</option><option value="6">6 月</option>
+              <option value="7">7 月</option><option value="8">8 月</option><option value="9">9 月</option>
+              <option value="10">10 月</option><option value="11">11 月</option><option value="12">12 月</option>
+            </select>
+          </div>
+
+          <!-- Duration -->
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-500 mb-1">預計停留天數</label>
+            <select id="budgetDaysSelect" onchange="runBudgetFinder()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800">
+              <option value="4">4 天 3 夜</option>
+              <option value="5" selected>5 天 4 夜</option>
+              <option value="7">7 天 6 夜</option>
+              <option value="10">10 天 9 夜</option>
+              <option value="14">14 天 13 夜</option>
+            </select>
+          </div>
+
+          <!-- Flight Pref -->
+          <div id="budgetPrefWrap" class="lg:col-span-4">
+            <label class="block text-xs font-semibold text-slate-500 mb-1">航線偏好</label>
+            <select id="budgetRoutePrefSelect" onchange="runBudgetFinder()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800">
+              <option value="smart" selected>直飛優先（含智慧轉機省錢方案）</option>
+              <option value="direct">僅限直飛航班</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Budget Slider + Direct Number Input -->
+        <div class="mt-5 pt-5 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-600">設定每人來回含稅預算上限：</span>
+              <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl">
+                <span class="text-xs font-bold text-emerald-700">NT$</span>
+                <input id="budgetNumberInput" type="number" min="3000" max="100000" step="500" value="20000" oninput="syncBudgetInputs(this.value)" class="w-24 bg-transparent text-base font-extrabold text-emerald-700 focus:outline-none text-right" />
+              </div>
+            </div>
+            <input id="budgetRangeSlider" type="range" min="4000" max="80000" step="500" value="20000" oninput="syncBudgetInputs(this.value)" class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-aero-600" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-medium mt-1">
+              <span>NT$ 4,000</span>
+              <span>NT$ 15,000</span>
+              <span>NT$ 30,000</span>
+              <span>NT$ 50,000</span>
+              <span>NT$ 80,000</span>
+            </div>
+          </div>
+
+          <!-- Region Pills (Visible in Mode 1) -->
+          <div id="budgetRegionPillsWrap" class="lg:col-span-5 flex flex-wrap gap-1.5 justify-start lg:justify-end">
+            <button type="button" onclick="setRegionFilter('ALL')" class="region-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-aero-600 text-white transition" data-region="ALL">全部地區</button>
+            <button type="button" onclick="setRegionFilter('東北亞')" class="region-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-region="東北亞">東北亞</button>
+            <button type="button" onclick="setRegionFilter('東南亞/港澳')" class="region-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-region="東南亞/港澳">東南亞/港澳</button>
+            <button type="button" onclick="setRegionFilter('歐洲')" class="region-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-region="歐洲">歐洲</button>
+            <button type="button" onclick="setRegionFilter('美洲')" class="region-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-region="美洲">美洲</button>
+            <button type="button" onclick="setRegionFilter('紐澳太平洋')" class="region-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition" data-region="紐澳太平洋">紐澳太平洋</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Minimum Budget Fallback Alert Banner (Shown whenever budget is below minimum required) -->
+      <div id="budgetFallbackBanner" class="hidden mb-6"></div>
+
+      <!-- Results Grid for Mode 1 (Destinations) or Mode 2 (Date Windows) -->
+      <div id="budgetResultsHeader" class="mb-4 flex items-center justify-between"></div>
+      <div id="budgetDestGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Dynamically rendered -->
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: TAIWAN ANNUAL HOLIDAY & LEAVE STRATEGY             -->
+    <!-- ========================================================= -->
+    <div id="tabPanel-holiday" class="hidden">
+      <section class="bg-white rounded-2xl shadow-lg border border-slate-200/80 p-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-check text-aero-600"></i>台灣年度連假與請假攻略（動態農曆計算）
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">系統即時運算農曆春節、端午、中秋與國曆連假，自動規劃「請 X 休 Y」最佳出國區間</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <label for="holidayYearSelect" class="text-sm font-semibold text-slate-600">選擇年份：</label>
+            <select id="holidayYearSelect" onchange="renderHolidayStrategies(parseInt(this.value, 10))" class="rounded-xl border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-bold text-aero-700 focus:border-aero-500 focus:outline-none">
+              <!-- Populated 2026-2035 -->
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <div id="holidayStrategyGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Dynamically rendered leave strategy cards -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-slate-900 text-slate-400 py-8 px-4 mt-auto border-t border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <p class="text-slate-200 font-semibold text-sm mb-1">台灣出發全球機票比價與智慧連假規劃系統</p>
+        <p>※ 本系統採用瀏覽器原生農曆演算法動態計算 2026–2035+ 台灣連假，並以正規化比價架構展示模擬票價，後續可無縫串接 Amadeus / Duffel GDS、旅行社與 OTA API。</p>
+      </div>
+      <div class="text-slate-500 shrink-0">&copy; 2026 Taiwan Global Flight</div>
+    </div>
+  </footer>
+
+  <!-- ================= BOOKING MODAL ================= -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="bg-aero-700 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-ticket text-sky-200"></i>
+          <h3 class="font-bold text-lg">訂購明細確認</h3>
+        </div>
+        <button type="button" onclick="closeBookingModal()" class="text-sky-200 hover:text-white transition p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="modalBodyContent" class="p-6 space-y-4 max-h-[70vh] overflow-y-auto"></div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+        <button type="button" onclick="closeBookingModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 transition">返回比較</button>
+        <button type="button" onclick="confirmRedirect()" class="px-5 py-2 rounded-xl bg-aero-600 hover:bg-aero-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <span>前往平台完成訂購</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST ================= -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium border border-slate-700">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMessage">操作完成</span>
+  </div>
+
+  <!-- ================= JAVASCRIPT ENGINE ================= -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL DESTINATIONS & 24 AIRLINES DATABASE
+    // =========================================================================
+    const ORIGINS = {
+      TPE: { name: '台北桃園', short: '桃園' },
+      TSA: { name: '台北松山', short: '松山' },
+      RMQ: { name: '台中清泉崗', short: '台中' },
+      KHH: { name: '高雄小港', short: '高雄' },
+    };
+
+    const DESTINATIONS = {
+      // 東北亞
+      TYO: { name: '東京', airport: '成田/羽田', country: '日本', region: '東北亞', baseFare: 11200, durationMin: 195, bestMonths: '5月、6月、9月', directAirlines: ['CI', 'BR', 'JX', 'IT', 'JL', 'NH', 'MM'], transferAirlines: [{ code: 'CX', hub: '香港 HKG' }, { code: 'KE', hub: '首爾 ICN' }] },
+      OSA: { name: '大阪', airport: '關西', country: '日本', region: '東北亞', baseFare: 10200, durationMin: 165, bestMonths: '5月、6月、9月', directAirlines: ['CI', 'BR', 'JX', 'IT', 'JL', 'MM', 'CX'], transferAirlines: [{ code: 'OZ', hub: '首爾 ICN' }] },
+      CTS: { name: '札幌', airport: '新千歲', country: '日本', region: '東北亞', baseFare: 14500, durationMin: 235, bestMonths: '5月、6月、11月', directAirlines: ['CI', 'BR', 'JX', 'IT'], transferAirlines: [{ code: 'JL', hub: '東京 NRT' }, { code: 'NH', hub: '東京 HND' }, { code: 'KE', hub: '首爾 ICN' }] },
+      ICN: { name: '首爾', airport: '仁川', country: '韓國', region: '東北亞', baseFare: 8400, durationMin: 150, bestMonths: '3月、5月、6月', directAirlines: ['CI', 'BR', 'IT', 'KE', 'OZ', 'TR'], transferAirlines: [{ code: 'CX', hub: '香港 HKG' }] },
+      // 東南亞/港澳
+      BKK: { name: '曼谷', airport: '蘇凡納布', country: '泰國', region: '東南亞/港澳', baseFare: 8200, durationMin: 225, bestMonths: '5月、6月、9月', directAirlines: ['CI', 'BR', 'JX', 'IT', 'TG'], transferAirlines: [{ code: 'CX', hub: '香港 HKG' }, { code: 'VN', hub: '胡志明 SGN' }, { code: 'AK', hub: '吉隆坡 KUL' }] },
+      SIN: { name: '新加坡', airport: '樟宜', country: '新加坡', region: '東南亞/港澳', baseFare: 9600, durationMin: 275, bestMonths: '3月、5月、9月', directAirlines: ['CI', 'BR', 'JX', 'SQ', 'TR'], transferAirlines: [{ code: 'CX', hub: '香港 HKG' }, { code: 'AK', hub: '吉隆坡 KUL' }] },
+      HKG: { name: '香港', airport: '赤鱲角', country: '香港', region: '東南亞/港澳', baseFare: 5800, durationMin: 110, bestMonths: '3月、5月、9月', directAirlines: ['CI', 'BR', 'JX', 'CX'], transferAirlines: [] },
+      DAD: { name: '峴港', airport: '峴港', country: '越南', region: '東南亞/港澳', baseFare: 7600, durationMin: 170, bestMonths: '5月、9月、10月', directAirlines: ['CI', 'BR', 'JX', 'IT', 'VN'], transferAirlines: [{ code: 'CX', hub: '香港 HKG' }] },
+      // 歐洲
+      LHR: { name: '倫敦', airport: '希斯洛', country: '英國', region: '歐洲', baseFare: 30500, durationMin: 860, bestMonths: '2月、3月、11月', directAirlines: ['CI', 'BR'], transferAirlines: [{ code: 'EK', hub: '杜拜 DXB' }, { code: 'TK', hub: '伊斯坦堡 IST' }, { code: 'CX', hub: '香港 HKG' }, { code: 'SQ', hub: '新加坡 SIN' }, { code: 'KL', hub: '阿姆斯特丹 AMS' }] },
+      CDG: { name: '巴黎', airport: '戴高樂', country: '法國', region: '歐洲', baseFare: 31000, durationMin: 840, bestMonths: '2月、3月、11月', directAirlines: ['BR'], transferAirlines: [{ code: 'AF', hub: '香港 HKG' }, { code: 'EK', hub: '杜拜 DXB' }, { code: 'TK', hub: '伊斯坦堡 IST' }, { code: 'CX', hub: '香港 HKG' }, { code: 'SQ', hub: '新加坡 SIN' }] },
+      FRA: { name: '法蘭克福', airport: '法蘭克福', country: '德國', region: '歐洲', baseFare: 29800, durationMin: 820, bestMonths: '2月、3月、11月', directAirlines: ['CI'], transferAirlines: [{ code: 'EK', hub: '杜拜 DXB' }, { code: 'TK', hub: '伊斯坦堡 IST' }, { code: 'CX', hub: '香港 HKG' }, { code: 'SQ', hub: '新加坡 SIN' }] },
+      AMS: { name: '阿姆斯特丹', airport: '史基浦', country: '荷蘭', region: '歐洲', baseFare: 30200, durationMin: 830, bestMonths: '2月、3月、11月', directAirlines: ['CI', 'BR', 'KL'], transferAirlines: [{ code: 'EK', hub: '杜拜 DXB' }, { code: 'TK', hub: '伊斯坦堡 IST' }, { code: 'CX', hub: '香港 HKG' }] },
+      MXP: { name: '米蘭', airport: '馬爾彭薩', country: '義大利', region: '歐洲', baseFare: 29500, durationMin: 835, bestMonths: '2月、3月、11月', directAirlines: ['BR'], transferAirlines: [{ code: 'EK', hub: '杜拜 DXB' }, { code: 'TK', hub: '伊斯坦堡 IST' }, { code: 'CX', hub: '香港 HKG' }, { code: 'SQ', hub: '新加坡 SIN' }] },
+      VIE: { name: '維也納', airport: '維也納', country: '奧地利', region: '歐洲', baseFare: 29000, durationMin: 800, bestMonths: '2月、3月、11月', directAirlines: ['CI', 'BR'], transferAirlines: [{ code: 'EK', hub: '杜拜 DXB' }, { code: 'TK', hub: '伊斯坦堡 IST' }, { code: 'KL', hub: '阿姆斯特丹 AMS' }] },
+      // 美洲
+      LAX: { name: '洛杉磯', airport: '洛杉磯', country: '美國', region: '美洲', baseFare: 28500, durationMin: 710, bestMonths: '2月、3月、11月', directAirlines: ['CI', 'BR', 'JX'], transferAirlines: [{ code: 'UA', hub: '舊金山 SFO' }, { code: 'JL', hub: '東京 NRT' }, { code: 'NH', hub: '東京 HND' }, { code: 'KE', hub: '首爾 ICN' }, { code: 'CX', hub: '香港 HKG' }] },
+      SFO: { name: '舊金山', airport: '舊金山', country: '美國', region: '美洲', baseFare: 27800, durationMin: 690, bestMonths: '2月、3月、11月', directAirlines: ['CI', 'BR', 'JX', 'UA'], transferAirlines: [{ code: 'JL', hub: '東京 NRT' }, { code: 'KE', hub: '首爾 ICN' }, { code: 'CX', hub: '香港 HKG' }] },
+      JFK: { name: '紐約', airport: '甘迺迪', country: '美國', region: '美洲', baseFare: 34500, durationMin: 900, bestMonths: '2月、3月、11月', directAirlines: ['CI', 'BR'], transferAirlines: [{ code: 'JL', hub: '東京 HND' }, { code: 'NH', hub: '東京 HND' }, { code: 'KE', hub: '首爾 ICN' }, { code: 'CX', hub: '香港 HKG' }, { code: 'DL', hub: '西雅圖 SEA' }] },
+      YVR: { name: '溫哥華', airport: '溫哥華', country: '加拿大', region: '美洲', baseFare: 27500, durationMin: 660, bestMonths: '2月、3月、10月', directAirlines: ['CI', 'BR'], transferAirlines: [{ code: 'AC', hub: '東京 NRT' }, { code: 'JL', hub: '東京 NRT' }, { code: 'KE', hub: '首爾 ICN' }, { code: 'CX', hub: '香港 HKG' }] },
+      SEA: { name: '西雅圖', airport: '西雅圖', country: '美國', region: '美洲', baseFare: 27200, durationMin: 670, bestMonths: '2月、3月、11月', directAirlines: ['CI', 'BR', 'JX', 'DL'], transferAirlines: [{ code: 'NH', hub: '東京 NRT' }, { code: 'KE', hub: '首爾 ICN' }] },
+      // 紐澳太平洋
+      SYD: { name: '雪梨', airport: '金斯福德', country: '澳洲', region: '紐澳太平洋', baseFare: 22500, durationMin: 555, bestMonths: '5月、6月、9月', directAirlines: ['CI'], transferAirlines: [{ code: 'CX', hub: '香港 HKG' }, { code: 'SQ', hub: '新加坡 SIN' }, { code: 'QF', hub: '香港 HKG' }, { code: 'TR', hub: '新加坡 SIN' }] },
+      MEL: { name: '墨爾本', airport: '塔拉馬林', country: '澳洲', region: '紐澳太平洋', baseFare: 22000, durationMin: 575, bestMonths: '5月、6月、9月', directAirlines: ['CI'], transferAirlines: [{ code: 'CX', hub: '香港 HKG' }, { code: 'SQ', hub: '新加坡 SIN' }, { code: 'QF', hub: '香港 HKG' }, { code: 'TR', hub: '新加坡 SIN' }] },
+      BNE: { name: '布里斯本', airport: '布里斯本', country: '澳洲', region: '紐澳太平洋', baseFare: 21500, durationMin: 530, bestMonths: '5月、6月、9月', directAirlines: ['CI', 'BR'], transferAirlines: [{ code: 'CX', hub: '香港 HKG' }, { code: 'SQ', hub: '新加坡 SIN' }, { code: 'QF', hub: '香港 HKG' }] },
+      AKL: { name: '奧克蘭', airport: '奧克蘭', country: '紐西蘭', region: '紐澳太平洋', baseFare: 26800, durationMin: 660, bestMonths: '5月、6月、10月', directAirlines: ['NZ', 'CI'], transferAirlines: [{ code: 'CX', hub: '香港 HKG' }, { code: 'SQ', hub: '新加坡 SIN' }, { code: 'QF', hub: '雪梨 SYD' }] },
+      GUM: { name: '關島', airport: '安東尼奧', country: '美國關島', region: '紐澳太平洋', baseFare: 15800, durationMin: 225, bestMonths: '5月、6月、9月', directAirlines: ['UA', 'CI'], transferAirlines: [{ code: 'KE', hub: '首爾 ICN' }, { code: 'JL', hub: '東京 NRT' }] },
+    };
+
+    const AIRLINES = {
+      CI: { code: 'CI', name: '中華航空', type: 'FSC', color: 'bg-rose-700', baggage: '含 23kg 託運 x1', priceFactor: 1.04 },
+      BR: { code: 'BR', name: '長榮航空', type: 'FSC', color: 'bg-emerald-700', baggage: '含 23kg 託運 x1', priceFactor: 1.07 },
+      JX: { code: 'JX', name: '星宇航空', type: 'FSC', color: 'bg-amber-800', baggage: '含 23kg 託運 x1', priceFactor: 1.11 },
+      IT: { code: 'IT', name: '台灣虎航', type: 'LCC', color: 'bg-amber-500', baggage: '不含託運（可加購）', priceFactor: 0.72 },
+      JL: { code: 'JL', name: '日本航空', type: 'FSC', color: 'bg-red-700', baggage: '含 23kg 託運 x2', priceFactor: 1.10 },
+      NH: { code: 'NH', name: '全日空', type: 'FSC', color: 'bg-blue-800', baggage: '含 23kg 託運 x2', priceFactor: 1.12 },
+      KE: { code: 'KE', name: '大韓航空', type: 'FSC', color: 'bg-sky-600', baggage: '含 23kg 託運 x1', priceFactor: 0.96 },
+      OZ: { code: 'OZ', name: '韓亞航空', type: 'FSC', color: 'bg-indigo-700', baggage: '含 23kg 託運 x1', priceFactor: 0.94 },
+      MM: { code: 'MM', name: '樂桃航空', type: 'LCC', color: 'bg-fuchsia-600', baggage: '不含託運（可加購）', priceFactor: 0.70 },
+      CX: { code: 'CX', name: '國泰航空', type: 'FSC', color: 'bg-teal-800', baggage: '含 23kg 託運 x1', priceFactor: 0.91 },
+      SQ: { code: 'SQ', name: '新加坡航空', type: 'FSC', color: 'bg-amber-700', baggage: '含 25kg 託運', priceFactor: 0.98 },
+      TG: { code: 'TG', name: '泰國航空', type: 'FSC', color: 'bg-purple-800', baggage: '含 23kg 託運 x1', priceFactor: 0.95 },
+      VN: { code: 'VN', name: '越南航空', type: 'FSC', color: 'bg-cyan-800', baggage: '含 23kg 託運 x1', priceFactor: 0.88 },
+      TR: { code: 'TR', name: '酷航', type: 'LCC', color: 'bg-yellow-500', baggage: '不含託運（可加購）', priceFactor: 0.68 },
+      AK: { code: 'AK', name: '亞洲航空', type: 'LCC', color: 'bg-red-600', baggage: '不含託運（可加購）', priceFactor: 0.67 },
+      EK: { code: 'EK', name: '阿聯酋航空', type: 'FSC', color: 'bg-red-800', baggage: '含 25kg 託運', priceFactor: 0.92 },
+      TK: { code: 'TK', name: '土耳其航空', type: 'FSC', color: 'bg-rose-800', baggage: '含 30kg 託運', priceFactor: 0.86 },
+      KL: { code: 'KL', name: '荷蘭皇家航空', type: 'FSC', color: 'bg-sky-500', baggage: '含 23kg 託運 x1', priceFactor: 1.03 },
+      AF: { code: 'AF', name: '法國航空', type: 'FSC', color: 'bg-blue-900', baggage: '含 23kg 託運 x1', priceFactor: 1.01 },
+      UA: { code: 'UA', name: '聯合航空', type: 'FSC', color: 'bg-blue-700', baggage: '含 23kg 託運 x1', priceFactor: 0.97 },
+      DL: { code: 'DL', name: '達美航空', type: 'FSC', color: 'bg-slate-800', baggage: '含 23kg 託運 x1', priceFactor: 0.99 },
+      AC: { code: 'AC', name: '加拿大航空', type: 'FSC', color: 'bg-red-700', baggage: '含 23kg 託運 x1', priceFactor: 0.95 },
+      NZ: { code: 'NZ', name: '紐西蘭航空', type: 'FSC', color: 'bg-zinc-900', baggage: '含 23kg 託運 x1', priceFactor: 1.05 },
+      QF: { code: 'QF', name: '澳洲航空', type: 'FSC', color: 'bg-red-600', baggage: '含 30kg 託運', priceFactor: 0.93 },
+    };
+
+    // =========================================================================
+    // 2. DYNAMIC MULTI-YEAR TAIWAN HOLIDAY ENGINE (2026 - 2035+)
+    // =========================================================================
+    const chineseCalFormatter = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric' });
+    const yearHolidayCache = {};
+
+    function formatDateYMD(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      return formatDateYMD(d);
+    }
+
+    function diffDays(startStr, endStr) {
+      const s = new Date(startStr + 'T00:00:00');
+      const e = new Date(endStr + 'T00:00:00');
+      return Math.round((e - s) / 86400000);
+    }
+
+    function getLunarMonthDay(dateObj) {
+      const parts = chineseCalFormatter.formatToParts(dateObj);
+      const mPart = parts.find(p => p.type === 'month');
+      const dPart = parts.find(p => p.type === 'day');
+      if (!mPart || !dPart) return { m: 0, d: 0, isLeap: false };
+      const isLeap = mPart.value.includes('bis') || mPart.value.includes('L');
+      const m = parseInt(mPart.value.replace(/\D/g, ''), 10);
+      const d = parseInt(dPart.value.replace(/\D/g, ''), 10);
+      return { m, d, isLeap };
+    }
+
+    // Dynamically compute all Taiwan National Holidays & Leave Strategies for ANY year
+    function getTaiwanHolidaysForYear(year) {
+      if (yearHolidayCache[year]) return yearHolidayCache[year];
+
+      const holidayMap = {}; // 'YYYY-MM-DD' -> '假日名稱'
+      let cnyDay1 = null, dragonBoat = null, midAutumn = null;
+
+      // Scan entire year to locate lunar holidays accurately
+      const cur = new Date(year, 0, 1);
+      while (cur.getFullYear() === year) {
+        const ymd = formatDateYMD(cur);
+        const { m, d, isLeap } = getLunarMonthDay(cur);
+        if (!isLeap) {
+          if (m === 1 && d === 1) cnyDay1 = ymd;
+          if (m === 5 && d === 5) dragonBoat = ymd;
+          if (m === 8 && d === 15) midAutumn = ymd;
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      // 1. Fixed Gregorian Holidays
+      const fixedList = [
+        { date: `${year}-01-01`, name: '元旦' },
+        { date: `${year}-02-28`, name: '二二八' },
+        { date: `${year}-04-04`, name: '兒童節' },
+        { date: `${year}-04-05`, name: '清明節' },
+        { date: `${year}-05-01`, name: '勞動節' },
+        { date: `${year}-10-10`, name: '國慶日' },
+        { date: `${year}-12-25`, name: '行憲/聖誕' },
+      ];
+      fixedList.forEach(h => { holidayMap[h.date] = h.name; });
+
+      // 2. Lunar Holidays
+      if (cnyDay1) {
+        holidayMap[addDays(cnyDay1, -1)] = '除夕';
+        holidayMap[cnyDay1] = '初一';
+        holidayMap[addDays(cnyDay1, 1)] = '初二';
+        holidayMap[addDays(cnyDay1, 2)] = '初三';
+        holidayMap[addDays(cnyDay1, 3)] = '春節連假';
+      }
+      if (dragonBoat) holidayMap[dragonBoat] = '端午節';
+      if (midAutumn) holidayMap[midAutumn] = '中秋節';
+
+      // 3. Build Leave Strategies (請 X 休 Y)
+      const strategies = [];
+
+      function buildStrategy(title, anchorDate, baseDays = 1) {
+        if (!anchorDate) return;
+        const d = new Date(anchorDate + 'T00:00:00');
+        const dow = d.getDay(); // 0=Sun, 1=Mon, ... 6=Sat
+
+        let start = anchorDate, end = addDays(anchorDate, baseDays - 1);
+        let leaveDays = 0, leaveText = '免請假直接連休';
+
+        if (title === '農曆春節') {
+          // CNY Eve to Day+4 (5 days) + surrounding weekends
+          start = addDays(anchorDate, -2);
+          end = addDays(anchorDate, 6);
+          leaveDays = 2;
+          leaveText = '前後請 2 天假，最長可連休 9～11 天（適合歐美長程）';
+        } else if (title === '兒童清明連假') {
+          start = `${year}-04-03`;
+          end = `${year}-04-08`;
+          leaveDays = 2;
+          leaveText = '搭配週末請 2 天假，享 6 天日韓賞櫻連假';
+        } else {
+          if (dow === 1) { // Mon -> Sat-Mon (3 days), take Tue-Fri (4) -> 9 days
+            start = addDays(anchorDate, -2);
+            end = addDays(anchorDate, 6);
+            leaveDays = 4;
+            leaveText = `週一放假免請休 3 天；請 ${addDays(anchorDate, 1).slice(5)}～${addDays(anchorDate, 4).slice(5)}（4天）可連休 9 天`;
+          } else if (dow === 2) { // Tue -> take Mon (1) -> Sat-Tue (4 days)
+            start = addDays(anchorDate, -3);
+            end = anchorDate;
+            leaveDays = 1;
+            leaveText = `請 ${addDays(anchorDate, -1).slice(5)}（週一）1 天，即可連休 4 天`;
+          } else if (dow === 3) { // Wed -> take Thu-Fri (2) -> Wed-Sun (5 days)
+            start = anchorDate;
+            end = addDays(anchorDate, 4);
+            leaveDays = 2;
+            leaveText = `請 ${addDays(anchorDate, 1).slice(5)}～${addDays(anchorDate, 2).slice(5)}（2天），即可連休 5 天`;
+          } else if (dow === 4) { // Thu -> take Fri (1) -> Thu-Sun (4 days)
+            start = anchorDate;
+            end = addDays(anchorDate, 3);
+            leaveDays = 1;
+            leaveText = `請 ${addDays(anchorDate, 1).slice(5)}（週五）1 天，即可連休 4 天`;
+          } else if (dow === 5) { // Fri -> Fri-Sun (3 days), take Mon-Thu (4) -> 9 days
+            start = addDays(anchorDate, -1);
+            end = addDays(anchorDate, 2);
+            leaveDays = 1;
+            leaveText = `週五放假免請休 3 天；多請週四 1 天即享 4 天小旅行`;
+          } else { // Sat/Sun -> Make-up Mon/Fri (3 days)
+            start = addDays(anchorDate, dow === 6 ? -1 : -2);
+            end = addDays(anchorDate, dow === 6 ? 2 : 1);
+            leaveDays = 1;
+            leaveText = `遇週末補假連休 3 天；前後多請 1 天即享 4 天連假`;
+          }
+        }
+
+        const totalDays = diffDays(start, end) + 1;
+        strategies.push({
+          title,
+          anchorDate,
+          start,
+          end,
+          leaveDays,
+          totalDays,
+          leaveText,
+          recommendedRegion: totalDays >= 7 ? '歐洲 / 美洲 / 紐澳' : '東北亞 / 東南亞',
+        });
+      }
+
+      buildStrategy('元旦跨年', `${year}-01-01`);
+      if (cnyDay1) buildStrategy('農曆春節', cnyDay1, 5);
+      buildStrategy('二二八連假', `${year}-02-28`);
+      buildStrategy('兒童清明連假', `${year}-04-04`, 2);
+      buildStrategy('勞動節連假', `${year}-05-01`);
+      if (dragonBoat) buildStrategy('端午連假', dragonBoat);
+      if (midAutumn) buildStrategy('中秋連假', midAutumn);
+      buildStrategy('雙十國慶', `${year}-10-10`);
+      buildStrategy('聖誕行憲', `${year}-12-25`);
+
+      const result = { holidayMap, strategies };
+      yearHolidayCache[year] = result;
+      return result;
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      activeTab: 'search',
+      tripType: 'round',
+      routeMode: 'smart',
+      origin: 'TPE',
+      dest: 'TYO',
+      depDate: '2026-12-18',
+      retDate: '2026-12-22',
+      pax: 1,
+      cabin: 'economy',
+      budget: null, // null or number
+      calendarYear: 2026,
+      calendarMonth: 11,
+      calendarOpen: true,
+      calendarPickStep: 'dep', // 'dep' | 'ret'
+      currentFlights: [],
+      expandedFlightIds: new Set(),
+      selectedAirlines: new Set(Object.keys(AIRLINES)),
+      budgetSubMode: 'dest', // 'dest' | 'date'
+      budgetTabAmount: 20000,
+      budgetTabRegion: 'ALL',
+      activeBooking: null,
+    };
+
+    // =========================================================================
+    // 4. SEASONALITY ENGINE (DYNAMIC HOLIDAY + REGIONAL SEASONALITY)
+    // =========================================================================
+    function getSeasonInfo(dateStr, destCode) {
+      const dObj = new Date(dateStr + 'T00:00:00');
+      const year = dObj.getFullYear();
+      const m = dObj.getMonth() + 1;
+      const day = dObj.getDate();
+      const dow = dObj.getDay();
+
+      const { holidayMap } = getTaiwanHolidaysForYear(year);
+      let score = 0;
+      const reasons = [];
+
+      if (holidayMap[dateStr]) {
+        score += 3;
+        reasons.push(`台灣${holidayMap[dateStr]}`);
+      } else {
+        for (let offset = -2; offset <= 2; offset++) {
+          const adj = addDays(dateStr, offset);
+          if (holidayMap[adj]) {
+            score += 2;
+            reasons.push(`${holidayMap[adj]}前後`);
+            break;
+          }
+        }
+      }
+
+      if (m === 7 || (m === 8 && day <= 25)) {
+        score += 2;
+        reasons.push('暑假旺季');
+      }
+      if ((m === 12 && day >= 23) || (m === 1 && day <= 3)) {
+        score += 2.5;
+        reasons.push('聖誕跨年');
+      }
+
+      const dest = DESTINATIONS[destCode];
+      if (dest) {
+        if (dest.region === '東北亞') {
+          if ((m === 3 && day >= 20) || (m === 4 && day <= 15)) { score += 2; reasons.push('賞櫻旺季'); }
+          else if (m === 11 && day >= 10) { score += 1.5; reasons.push('賞楓季'); }
+          else if (m === 5 || m === 6 || m === 9) { score -= 1; reasons.push('旅遊淡季'); }
+        } else if (dest.region === '歐洲' || dest.region === '美洲') {
+          if (m === 7 || m === 8) { score += 2; reasons.push('歐美夏季高峰'); }
+          else if (m === 2 || m === 3 || m === 11) { score -= 1; reasons.push('長程淡季低價'); }
+        } else if (dest.region === '紐澳太平洋') {
+          if (m === 12 || m === 1 || m === 2) { score += 1.5; reasons.push('南半球夏季'); }
+          else if (m === 5 || m === 6 || m === 9) { score -= 1; reasons.push('南半球淡季'); }
+        } else {
+          if (m === 5 || m === 6 || m === 9) { score -= 1; reasons.push('東南亞淡季'); }
+        }
+      }
+
+      const isWeekend = (dow === 5 || dow === 6 || dow === 0);
+      if (isWeekend && score < 2) score += 0.5;
+
+      if (score >= 2) {
+        return {
+          type: 'high', label: '旺季', reason: reasons[0] || '旅遊高峰',
+          holidayBadge: holidayMap[dateStr] || '',
+          multiplier: 1.35 + (isWeekend ? 0.08 : 0),
+          badgeClass: 'bg-rose-100 text-rose-700 border-rose-200',
+          cellClass: 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-900',
+          barClass: 'bg-rose-500 hover:bg-rose-600'
+        };
+      } else if (score <= -0.5) {
+        return {
+          type: 'low', label: '淡季', reason: reasons[0] || '高 CP 值淡季',
+          holidayBadge: holidayMap[dateStr] || '',
+          multiplier: 0.78 + (isWeekend ? 0.04 : 0),
+          badgeClass: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+          cellClass: 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-900',
+          barClass: 'bg-emerald-500 hover:bg-emerald-600'
+        };
+      } else {
+        return {
+          type: 'mid', label: '平季', reason: reasons[0] || (isWeekend ? '週末微調' : '票價平穩'),
+          holidayBadge: holidayMap[dateStr] || '',
+          multiplier: 1.0 + (isWeekend ? 0.05 : 0),
+          badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+          cellClass: 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-900',
+          barClass: 'bg-amber-400 hover:bg-amber-500'
+        };
+      }
+    }
+
+    function seededRandom(seedStr) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return function () {
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function formatTWD(num) {
+      return 'NT$ ' + Math.round(num).toLocaleString('zh-TW');
+    }
+
+    // =========================================================================
+    // 5. FLIGHT & 3-CHANNEL GENERATOR (DIRECT + SMART TRANSFER)
+    // =========================================================================
+    function generateFlights() {
+      const destInfo = DESTINATIONS[state.dest];
+      const season = getSeasonInfo(state.depDate, state.dest);
+      const rand = seededRandom(`${state.origin}-${state.dest}-${state.depDate}-${state.retDate}-${state.tripType}-${state.cabin}`);
+
+      const tripMult = state.tripType === 'round' ? 1.0 : 0.58;
+      const cabinMult = state.cabin === 'business' ? 2.45 : 1.0;
+      const originMult = state.origin === 'TPE' ? 1.0 : 1.05;
+
+      const flights = [];
+
+      function createFlightObj(airlineCode, isDirect, transferHub, idx) {
+        const airline = AIRLINES[airlineCode];
+        if (!airline) return;
+        if (state.cabin === 'business' && airline.type === 'LCC') return;
+
+        const depHour = 6 + Math.floor(rand() * 15);
+        const depMin = [0, 10, 15, 25, 30, 40, 45, 55][Math.floor(rand() * 8)];
+        const layoverMin = isDirect ? 0 : (110 + Math.floor(rand() * 130));
+        const duration = destInfo.durationMin + layoverMin + Math.floor((rand() - 0.5) * 20);
+
+        const arrTotalMin = depHour * 60 + depMin + duration;
+        const arrHour = Math.floor(arrTotalMin / 60) % 24;
+        const arrMin = arrTotalMin % 60;
+        const nextDay = arrTotalMin >= 1440 ? '+1' : '';
+        const pad = n => String(n).padStart(2, '0');
+
+        const flightNo = `${airline.code}${100 + Math.floor(rand() * 880)}`;
+        // Smart transfer discount: 16% - 24% cheaper than direct
+        const transferDiscount = isDirect ? 1.0 : (0.76 + rand() * 0.08);
+        const baseOfficial = Math.round(
+          (destInfo.baseFare * airline.priceFactor * season.multiplier * tripMult * cabinMult * originMult * transferDiscount * (0.95 + rand() * 0.1)) / 50
+        ) * 50;
+
+        // 3 Channels: Official, 2 TW Agencies, 2 OTAs
+        const channels = [
+          {
+            id: `${flightNo}-off`, category: 'official', categoryLabel: '航空公司官網',
+            provider: `${airline.name}官網`, tag: '官網直購・退改方便', tagClass: 'bg-sky-50 text-sky-700 border-sky-200',
+            price: baseOfficial, includesBaggage: airline.type === 'FSC', baggageText: airline.baggage, perk: '可累積哩程・官網售後保障'
+          }
+        ];
+
+        const agencies = [
+          { name: '易遊網 ezTravel', perk: '支援國旅卡・刷卡 6 期 0 利率' },
+          { name: '雄獅旅遊', perk: '在地中文客服・可加購接送' },
+          { name: '可樂旅遊', perk: '支援分期・自由行加購優惠' }
+        ];
+        [agencies[idx % 3], agencies[(idx + 1) % 3]].forEach((ag, aIdx) => {
+          channels.push({
+            id: `${flightNo}-ag${aIdx}`, category: 'agency', categoryLabel: '台灣旅行社',
+            provider: ag.name, tag: '分期 / 國旅卡 / 在地客服', tagClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            price: Math.round((baseOfficial * (0.95 + rand() * 0.06)) / 50) * 50,
+            includesBaggage: airline.type === 'FSC', baggageText: airline.baggage, perk: ag.perk
+          });
+        });
+
+        const otas = [{ name: 'Trip.com', noBag: 0.25 }, { name: 'Agoda', noBag: 0.35 }, { name: 'Kiwi.com', noBag: 0.5 }];
+        [otas[idx % 3], otas[(idx + 2) % 3]].forEach((ota, oIdx) => {
+          const hasBag = airline.type === 'FSC' && rand() > ota.noBag;
+          const mult = (airline.type === 'FSC' && !hasBag) ? 0.89 : (0.92 + rand() * 0.06);
+          channels.push({
+            id: `${flightNo}-ota${oIdx}`, category: 'ota', categoryLabel: '國際 OTA',
+            provider: ota.name, tag: '常有低價優惠', tagClass: 'bg-amber-50 text-amber-800 border-amber-200',
+            price: Math.round((baseOfficial * mult) / 50) * 50,
+            includesBaggage: hasBag, baggageText: hasBag ? '含 23kg 託運 x1' : '不含託運（僅手提）', perk: '海外交易手續費依發卡行'
+          });
+        });
+
+        channels.sort((a, b) => a.price - b.price);
+
+        flights.push({
+          id: flightNo, airline, flightNo, origin: state.origin, dest: state.dest,
+          depTime: `${pad(depHour)}:${pad(depMin)}`, arrTime: `${pad(arrHour)}:${pad(arrMin)}${nextDay}`,
+          depMinutes: depHour * 60 + depMin, duration, layoverMin, isDirect, transferHub,
+          season, officialPrice: baseOfficial, channels
+        });
+      }
+
+      destInfo.directAirlines.forEach((code, i) => createFlightObj(code, true, '', i));
+      destInfo.transferAirlines.forEach((item, i) => createFlightObj(item.code, false, item.hub, i + 10));
+
+      return flights;
+    }
+
+    // =========================================================================
+    // 6. RENDERING FUNCTIONS
+    // =========================================================================
+    function populateSelectors() {
+      // Grouped Destinations
+      const destSel = document.getElementById('destSelect');
+      const regions = ['東北亞', '東南亞/港澳', '歐洲', '美洲', '紐澳太平洋'];
+      destSel.innerHTML = regions.map(reg => {
+        const opts = Object.entries(DESTINATIONS)
+          .filter(([, v]) => v.region === reg)
+          .map(([code, v]) => `<option value="${code}" ${code === state.dest ? 'selected' : ''}>${v.name} (${code}) - ${v.country}</option>`)
+          .join('');
+        return `<optgroup label="── ${reg} ──">${opts}</optgroup>`;
+      }).join('');
+
+      // Years 2026 - 2035
+      const yearOpts = Array.from({ length: 10 }, (_, i) => 2026 + i)
+        .map(y => `<option value="${y}">${y} 年</option>`).join('');
+      document.getElementById('chartYearSelect').innerHTML = yearOpts;
+      document.getElementById('holidayYearSelect').innerHTML = yearOpts;
+    }
+
+    function updateStayDurationUI() {
+      const badge = document.getElementById('stayDurationBadge');
+      const retWrap = document.getElementById('retDateWrapper');
+      const quickBar = document.getElementById('quickDaysBar');
+      if (state.tripType === 'oneway') {
+        retWrap.classList.add('opacity-40', 'pointer-events-none');
+        quickBar.classList.add('hidden');
+        badge.textContent = '單程';
+      } else {
+        retWrap.classList.remove('opacity-40', 'pointer-events-none');
+        quickBar.classList.remove('hidden');
+        const nights = Math.max(1, diffDays(state.depDate, state.retDate));
+        badge.textContent = `${nights + 1}天${nights}夜`;
+      }
+    }
+
+    function renderAnnualChart() {
+      const container = document.getElementById('annualChartContainer');
+      const destInfo = DESTINATIONS[state.dest];
+      document.getElementById('annualChartTitle').textContent = `${ORIGINS[state.origin].name} → ${destInfo.name} (${state.dest}) 年度淡旺季與均價`;
+      document.getElementById('chartYearSelect').value = state.calendarYear;
+
+      const tripMult = state.tripType === 'round' ? 1.0 : 0.58;
+      const cabinMult = state.cabin === 'business' ? 2.45 : 1.0;
+
+      const data = [];
+      for (let m = 1; m <= 12; m++) {
+        const sample = `${state.calendarYear}-${String(m).padStart(2, '0')}-15`;
+        const season = getSeasonInfo(sample, state.dest);
+        const est = Math.round((destInfo.baseFare * season.multiplier * tripMult * cabinMult) / 100) * 100;
+        data.push({ m, season, est });
+      }
+      const maxP = Math.max(...data.map(d => d.est));
+
+      container.innerHTML = data.map(item => {
+        const hPct = Math.max(24, Math.round((item.est / maxP) * 100));
+        const active = (item.m - 1) === state.calendarMonth;
+        return `
+          <button type="button" onclick="jumpToMonth(${item.m - 1})" class="group flex flex-col items-center justify-end h-full focus:outline-none" title="${item.m}月：${item.season.label}，約 ${formatTWD(item.est)}">
+            <span class="text-[10px] font-semibold text-slate-500 mb-1">$${(item.est / 1000).toFixed(1)}k</span>
+            <div class="w-full max-w-[34px] rounded-t-lg transition-all ${item.season.barClass} ${active ? 'ring-2 ring-offset-2 ring-aero-600' : ''}" style="height:${hPct}%"></div>
+            <span class="text-xs mt-1.5 font-semibold ${active ? 'text-aero-700' : 'text-slate-600'}">${item.m}月</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      const y = state.calendarYear, m = state.calendarMonth;
+      document.getElementById('calendarMonthLabel').textContent = `${y} 年 ${m + 1} 月`;
+      document.getElementById('calendarPickHint').textContent =
+        state.tripType === 'oneway' ? '點選出發日' : (state.calendarPickStep === 'dep' ? '步驟 1：點選出發日' : '步驟 2：點選回程日');
+
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const destInfo = DESTINATIONS[state.dest];
+      const tripMult = state.tripType === 'round' ? 1.0 : 0.58;
+      const cabinMult = state.cabin === 'business' ? 2.45 : 1.0;
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div class="h-16 sm:h-20 rounded-xl bg-slate-50/50"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const season = getSeasonInfo(dateStr, state.dest);
+        const rand = seededRandom(`${state.origin}-${state.dest}-${dateStr}`);
+        const estMin = Math.round((destInfo.baseFare * 0.78 * season.multiplier * tripMult * cabinMult * (0.95 + rand() * 0.08)) / 100) * 100;
+
+        const isDep = dateStr === state.depDate;
+        const isRet = state.tripType === 'round' && dateStr === state.retDate;
+        const inRange = state.tripType === 'round' && dateStr > state.depDate && dateStr < state.retDate;
+
+        let ringClass = '';
+        if (isDep || isRet) ringClass = 'ring-2 ring-aero-600 ring-offset-1 bg-aero-600 text-white border-aero-700';
+        else if (inRange) ringClass = 'bg-aero-100/80 border-aero-300 text-aero-900';
+
+        html += `
+          <button type="button" onclick="selectCalendarDate('${dateStr}')"
+            class="h-16 sm:h-20 p-1.5 rounded-xl border text-left flex flex-col justify-between transition relative ${ringClass || season.cellClass}">
+            <div class="flex items-center justify-between w-full gap-1">
+              <span class="text-xs sm:text-sm font-bold">${d}</span>
+              ${season.holidayBadge ? `<span class="text-[9px] px-1 py-0.2 rounded bg-rose-600 text-white font-bold truncate max-w-[46px]">${season.holidayBadge}</span>` : `<span class="hidden sm:inline-block text-[9px] px-1 rounded bg-white/60 text-slate-700 font-semibold">${season.label}</span>`}
+            </div>
+            <div class="text-[10px] sm:text-xs font-bold tracking-tight truncate">
+              ${isDep ? '出發' : (isRet ? '回程' : `$${estMin.toLocaleString()}`)}
+            </div>
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderAirlineFilters() {
+      const container = document.getElementById('airlineFilterList');
+      const presentCodes = [...new Set(state.currentFlights.map(f => f.airline.code))];
+      container.innerHTML = presentCodes.map(code => {
+        const a = AIRLINES[code];
+        return `
+          <label class="flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" value="${code}" ${state.selectedAirlines.has(code) ? 'checked' : ''} onchange="toggleAirlineFilter('${code}')" class="w-4 h-4 rounded text-aero-600 border-slate-300" />
+              <span class="text-sm text-slate-700">${a.name}</span>
+            </div>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${a.type}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function renderSmartTransferBanner(allFlights) {
+      const banner = document.getElementById('smartTransferBanner');
+      const directFlights = allFlights.filter(f => f.isDirect).sort((a, b) => a.channels[0].price - b.channels[0].price);
+      const transferFlights = allFlights.filter(f => !f.isDirect).sort((a, b) => a.channels[0].price - b.channels[0].price);
+      const sortedAll = [...allFlights].sort((a, b) => a.channels[0].price - b.channels[0].price);
+
+      if (sortedAll.length === 0) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const cheapestToday = sortedAll[0];
+      const cheapestPriceToday = cheapestToday.channels[0].price;
+
+      // Case A: User set a budget, and NO flight on the selected date fits within the budget
+      if (state.budget && cheapestPriceToday > state.budget) {
+        const shortfall = cheapestPriceToday - state.budget;
+        const year = new Date(state.depDate + 'T00:00:00').getFullYear();
+        const stayDays = state.tripType === 'round' ? Math.max(2, diffDays(state.depDate, state.retDate) + 1) : 5;
+        const bestDateCandidates = scanFeasibleDateWindows(state.origin, state.dest, year, 'ALL', stayDays, 'smart');
+        const cheapestAlt = bestDateCandidates[0];
+
+        banner.className = 'mb-6 bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 border border-rose-200 rounded-2xl p-4 sm:p-5 shadow-xs';
+        banner.innerHTML = `
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+              </div>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full">預算不足提醒</span>
+                  <span class="font-bold text-slate-800">本日期最低預算需 <span class="text-rose-700 underline">${formatTWD(cheapestPriceToday)}</span> 起（您的預算 ${formatTWD(state.budget)}，還差 ${formatTWD(shortfall)}）</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600">
+                  此日期最低價為 <strong>${cheapestToday.airline.name}</strong>（${cheapestToday.isDirect ? '直飛' : `經 ${cheapestToday.transferHub} 轉機`}）。
+                  ${cheapestAlt ? `若改選 ${year} 年最划算去回日期 <strong class="text-emerald-700">${cheapestAlt.depDate} ～ ${cheapestAlt.retDate}</strong>（${cheapestAlt.season.label}），最低只需 <strong class="text-emerald-700">${formatTWD(cheapestAlt.price)}</strong>！` : ''}
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="adjustSearchBudgetTo(${cheapestPriceToday})" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs transition">
+                調整預算至 ${formatTWD(cheapestPriceToday)}
+              </button>
+              ${cheapestAlt && cheapestAlt.depDate !== state.depDate ? `
+                <button type="button" onclick="applyRecommendedDateWindow('${cheapestAlt.depDate}', '${cheapestAlt.retDate}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
+                  改用 ${cheapestAlt.depDate.slice(5)} 出發 (${formatTWD(cheapestAlt.price)})
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Case B: Direct flight exceeds budget, but Smart Transfer fits within budget
+      if (transferFlights.length > 0 && directFlights.length > 0) {
+        const bestDirect = directFlights[0];
+        const bestTransfer = transferFlights[0];
+        const savings = bestDirect.channels[0].price - bestTransfer.channels[0].price;
+        const showForBudget = state.budget && bestDirect.channels[0].price > state.budget && bestTransfer.channels[0].price <= state.budget;
+        const showForMode = state.routeMode === 'budget_transfer' && savings > 1500;
+
+        if (showForBudget || showForMode) {
+          const durH = Math.floor(bestTransfer.duration / 60), durM = bestTransfer.duration % 60;
+          const layH = Math.floor(bestTransfer.layoverMin / 60), layM = bestTransfer.layoverMin % 60;
+          banner.className = 'mb-6 bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-xs';
+          banner.innerHTML = `
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                  <i class="fa-solid fa-lightbulb text-lg"></i>
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="text-xs font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">💡 預算智慧轉機推薦</span>
+                    <span class="font-bold text-slate-800">${bestTransfer.airline.name}（經 ${bestTransfer.transferHub} 轉機）</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600">
+                    直飛最低價 ${formatTWD(bestDirect.channels[0].price)} ${state.budget ? `已超出您的預算 (${formatTWD(state.budget)})` : ''}；改搭智慧轉機只要 <strong class="text-emerald-700">${formatTWD(bestTransfer.channels[0].price)}</strong>，
+                    <strong class="text-emerald-700">現省 ${formatTWD(savings)}</strong>！（中轉約 ${layH}小時${layM}分・總航程 ${durH}小時${durM}分）
+                  </p>
+                </div>
+              </div>
+              <button type="button" onclick="openBookingModal('${bestTransfer.id}', '${bestTransfer.channels[0].id}')" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition">
+                查看轉機優惠明細
+              </button>
+            </div>
+          `;
+          return;
+        }
+      }
+
+      banner.classList.add('hidden');
+    }
+
+    function adjustSearchBudgetTo(newBudget) {
+      state.budget = newBudget;
+      document.getElementById('budgetInput').value = newBudget;
+      applyFiltersAndRender();
+      showToast(`已將預算上限調整為最低門檻 ${formatTWD(newBudget)}`);
+    }
+
+    function applyRecommendedDateWindow(dep, ret) {
+      state.tripType = 'round';
+      state.depDate = dep;
+      state.retDate = ret;
+      document.getElementById('depDateInput').value = dep;
+      document.getElementById('retDateInput').value = ret;
+      setTripType('round', false);
+      runSearch();
+      showToast(`已套用低價去回日期：${dep} ～ ${ret}`);
+    }
+
+    function applyFiltersAndRender() {
+      const onlyDirect = document.getElementById('filterDirect').checked || state.routeMode === 'direct';
+      const mustBaggage = document.getElementById('filterBaggage').checked;
+      const onlyBudget = document.getElementById('filterBudget').checked;
+      const sortBy = document.getElementById('sortSelect').value;
+      const allowedChannels = new Set(Array.from(document.querySelectorAll('.channel-filter:checked')).map(el => el.value));
+
+      renderSmartTransferBanner(state.currentFlights);
+
+      let filtered = state.currentFlights
+        .filter(f => state.selectedAirlines.has(f.airline.code))
+        .filter(f => !onlyDirect || f.isDirect)
+        .map(f => {
+          const visibleChannels = f.channels.filter(c => {
+            if (!allowedChannels.has(c.category)) return false;
+            if (mustBaggage && !c.includesBaggage) return false;
+            if (onlyBudget && state.budget && c.price > state.budget) return false;
+            return true;
+          });
+          return { ...f, visibleChannels };
+        })
+        .filter(f => f.visibleChannels.length > 0);
+
+      // Sorting logic
+      filtered.sort((a, b) => {
+        if (sortBy === 'smart') {
+          if (state.routeMode === 'budget_transfer') return a.visibleChannels[0].price - b.visibleChannels[0].price;
+          // Direct first, then price
+          if (a.isDirect !== b.isDirect) return a.isDirect ? -1 : 1;
+          return a.visibleChannels[0].price - b.visibleChannels[0].price;
+        } else if (sortBy === 'price') {
+          return a.visibleChannels[0].price - b.visibleChannels[0].price;
+        } else if (sortBy === 'duration') {
+          return a.duration - b.duration;
+        } else {
+          return a.depMinutes - b.depMinutes;
+        }
+      });
+
+      document.getElementById('resultCount').textContent = filtered.length;
+      const stayText = state.tripType === 'round' ? `${state.depDate} ~ ${state.retDate}` : `${state.depDate} 單程`;
+      document.getElementById('routeSummaryBadge').textContent = `${state.origin} → ${state.dest}・${stayText}・${state.cabin === 'economy' ? '經濟艙' : '商務艙'}`;
+
+      const container = document.getElementById('flightResultsContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <i class="fa-solid fa-plane-slash text-4xl text-slate-300 mb-3"></i>
+            <h3 class="text-base font-bold text-slate-700 mb-1">沒有符合目前篩選條件的航班</h3>
+            <p class="text-sm text-slate-500 mb-4">請嘗試放寬直飛、預算或託運行李條件。</p>
+            <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-aero-600 text-white text-sm font-semibold hover:bg-aero-700 transition">重設篩選條件</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(flight => {
+        const bestCh = flight.visibleChannels[0];
+        const totalBest = bestCh.price * state.pax;
+        const diffOfficial = flight.officialPrice - bestCh.price;
+        const isExpanded = state.expandedFlightIds.has(flight.id);
+        const durH = Math.floor(flight.duration / 60), durM = flight.duration % 60;
+        const fitsBudget = state.budget && bestCh.price <= state.budget;
+
+        return `
+          <article class="bg-white rounded-2xl shadow-sm border ${fitsBudget ? 'border-emerald-300' : 'border-slate-200/90'} overflow-hidden hover:border-aero-300 transition">
+            <div class="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="flex items-start sm:items-center gap-4 flex-1">
+                <div class="w-12 h-12 rounded-xl ${flight.airline.color} text-white font-bold flex flex-col items-center justify-center shrink-0">
+                  <span class="text-sm leading-none">${flight.airline.code}</span>
+                  <span class="text-[9px] opacity-80 mt-0.5">${flight.airline.type}</span>
+                </div>
+
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                    <span class="font-bold text-slate-800">${flight.airline.name}</span>
+                    <span class="text-xs font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">${flight.flightNo}</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full border ${flight.season.badgeClass}">${flight.season.label}・${flight.season.reason}</span>
+                    ${fitsBudget ? '<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">✅ 符合預算</span>' : ''}
+                  </div>
+
+                  <div class="flex items-center gap-3 sm:gap-5">
+                    <div>
+                      <div class="text-lg sm:text-xl font-bold text-slate-900">${flight.depTime}</div>
+                      <div class="text-xs text-slate-500 font-medium">${flight.origin} ${ORIGINS[flight.origin].short}</div>
+                    </div>
+
+                    <div class="flex-1 max-w-[170px] flex flex-col items-center">
+                      <span class="text-[11px] text-slate-500 mb-1">${durH}小時${durM}分</span>
+                      <div class="w-full h-[2px] bg-slate-200 relative flex items-center justify-center">
+                        <i class="fa-solid fa-plane text-aero-500 text-xs bg-white px-1"></i>
+                      </div>
+                      <span class="text-[11px] font-semibold mt-1 text-center ${flight.isDirect ? 'text-emerald-600' : 'text-amber-600'}">
+                        ${flight.isDirect ? '直飛' : `轉機 (${flight.transferHub})`}
+                      </span>
+                    </div>
+
+                    <div>
+                      <div class="text-lg sm:text-xl font-bold text-slate-900">${flight.arrTime}</div>
+                      <div class="text-xs text-slate-500 font-medium">${flight.dest} ${DESTINATIONS[flight.dest].name}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex sm:flex-row md:flex-col items-center md:items-end justify-between border-t md:border-t-0 pt-3 md:pt-0 border-slate-100 gap-2 shrink-0 md:min-w-[180px]">
+                <div class="text-left md:text-right">
+                  <div class="text-xs text-slate-500">最低含稅價（${state.pax} 位）</div>
+                  <div class="text-2xl font-extrabold text-aero-700">${formatTWD(totalBest)}</div>
+                  <div class="text-[11px] font-semibold ${diffOfficial > 0 ? 'text-emerald-600' : 'text-slate-500'}">
+                    ${diffOfficial > 0 ? `比官網省 ${formatTWD(diffOfficial * state.pax)}` : '官網即為最低價'}
+                  </div>
+                </div>
+
+                <button type="button" onclick="toggleFlightExpand('${flight.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${isExpanded ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-aero-50 text-aero-700 border-aero-200 hover:bg-aero-100'}">
+                  <span>${isExpanded ? '收合通路比價' : `展開 ${flight.visibleChannels.length} 通路比價`}</span>
+                  <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+                </button>
+              </div>
+            </div>
+
+            ${isExpanded ? `
+              <div class="bg-slate-50/80 border-t border-slate-200/80 p-4 sm:p-5">
+                <div class="text-xs font-bold text-slate-500 mb-3 flex items-center justify-between">
+                  <span>三大通路即時比價（官網 vs 台灣旅行社 vs 國際 OTA）</span>
+                  <span class="font-normal text-slate-400">均已含稅金與燃油費</span>
+                </div>
+                <div class="space-y-2.5">
+                  ${flight.visibleChannels.map((ch, idx) => {
+                    const isLowest = idx === 0;
+                    const chTotal = ch.price * state.pax;
+                    const diff = ch.price - flight.officialPrice;
+                    const diffText = ch.category === 'official' ? '官網基準價' : (diff < 0 ? `比官網省 ${formatTWD(Math.abs(diff))}` : (diff === 0 ? '與官網同價' : `比官網高 ${formatTWD(diff)}`));
+                    return `
+                      <div class="bg-white rounded-xl border ${isLowest ? 'border-emerald-300 ring-1 ring-emerald-100' : 'border-slate-200'} p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                          <div class="flex flex-wrap items-center gap-2">
+                            ${isLowest ? '<span class="text-[10px] font-bold bg-emerald-500 text-white px-2 py-0.5 rounded-full">最低價</span>' : ''}
+                            <span class="font-bold text-sm text-slate-800">${ch.provider}</span>
+                            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md border ${ch.tagClass}">${ch.tag}</span>
+                          </div>
+                          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+                            <span class="${ch.includesBaggage ? 'text-emerald-700 font-medium' : 'text-rose-600 font-medium'}"><i class="fa-solid fa-suitcase-rolling mr-1"></i>${ch.baggageText}</span>
+                            <span><i class="fa-regular fa-circle-check mr-1 text-slate-400"></i>${ch.perk}</span>
+                          </div>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
+                          <div class="text-left sm:text-right">
+                            <div class="text-base font-bold text-slate-900">${formatTWD(chTotal)}</div>
+                            <div class="text-[11px] ${diff < 0 ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">${diffText}</div>
+                          </div>
+                          <button type="button" onclick="openBookingModal('${flight.id}', '${ch.id}')" class="px-4 py-2 rounded-xl bg-aero-600 hover:bg-aero-700 text-white text-xs font-semibold transition">前往訂購</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. TAB 2: ADVANCED BUDGET DESTINATION & DATE FINDER
+    // =========================================================================
+    function setBudgetSubMode(mode) {
+      state.budgetSubMode = mode;
+      const isDest = mode === 'dest';
+      document.getElementById('budgetSubBtn-dest').className = isDest
+        ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-aero-700 shadow-sm transition'
+        : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('budgetSubBtn-date').className = !isDest
+        ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-aero-700 shadow-sm transition'
+        : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+
+      document.getElementById('budgetTargetDestWrap').classList.toggle('hidden', isDest);
+      document.getElementById('budgetRegionPillsWrap').classList.toggle('hidden', !isDest);
+      document.getElementById('budgetPrefWrap').className = isDest ? 'lg:col-span-4' : 'lg:col-span-12';
+      runBudgetFinder();
+    }
+
+    function syncBudgetInputs(val) {
+      const parsed = Math.max(3000, parseInt(val, 10) || 3000);
+      state.budgetTabAmount = parsed;
+      document.getElementById('budgetNumberInput').value = parsed;
+      document.getElementById('budgetRangeSlider').value = Math.min(80000, parsed);
+      runBudgetFinder();
+    }
+
+    function setRegionFilter(reg) {
+      state.budgetTabRegion = reg;
+      document.querySelectorAll('.region-pill').forEach(btn => {
+        if (btn.dataset.region === reg) {
+          btn.className = 'region-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-aero-600 text-white transition';
+        } else {
+          btn.className = 'region-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+        }
+      });
+      runBudgetFinder();
+    }
+
+    // Helper: Estimate lowest round-trip fare for a given route & date window
+    function estimateWindowLowestFare(originCode, destCode, depDate, retDate, routePref) {
+      const destInfo = DESTINATIONS[destCode];
+      const season = getSeasonInfo(depDate, destCode);
+      const originMult = originCode === 'TPE' ? 1.0 : 1.05;
+      const rand = seededRandom(`${originCode}-${destCode}-${depDate}-${retDate}`);
+
+      // Best direct airline factor
+      const directFactors = destInfo.directAirlines.map(c => AIRLINES[c].priceFactor);
+      const minDirectFactor = directFactors.length > 0 ? Math.min(...directFactors) : 1.05;
+      const directEst = Math.round((destInfo.baseFare * minDirectFactor * season.multiplier * originMult * 0.91 * (0.96 + rand() * 0.06)) / 50) * 50;
+
+      // Best transfer airline factor
+      let transferEst = null;
+      let bestTransferHub = '';
+      let bestTransferAirline = '';
+      if (destInfo.transferAirlines.length > 0 && routePref !== 'direct') {
+        let bestT = Infinity;
+        destInfo.transferAirlines.forEach(t => {
+          const al = AIRLINES[t.code];
+          const val = Math.round((destInfo.baseFare * al.priceFactor * season.multiplier * originMult * 0.78 * 0.91 * (0.96 + rand() * 0.06)) / 50) * 50;
+          if (val < bestT) {
+            bestT = val;
+            bestTransferHub = t.hub;
+            bestTransferAirline = al.name;
+          }
+        });
+        transferEst = bestT;
+      }
+
+      const bestDirectAirline = destInfo.directAirlines.length > 0
+        ? AIRLINES[destInfo.directAirlines.reduce((a, b) => AIRLINES[a].priceFactor < AIRLINES[b].priceFactor ? a : b)].name
+        : '';
+
+      if (transferEst !== null && transferEst < directEst) {
+        return { price: transferEst, isDirect: false, airlineName: bestTransferAirline, hub: bestTransferHub, season };
+      }
+      return { price: directEst, isDirect: true, airlineName: bestDirectAirline, hub: '', season };
+    }
+
+    // Scan candidate departure-return windows across a year or specific month
+    function scanFeasibleDateWindows(originCode, destCode, year, monthFilter, stayDays, routePref) {
+      const months = monthFilter === 'ALL' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [parseInt(monthFilter, 10)];
+      const sampleDays = [3, 9, 14, 19, 24, 28];
+      const results = [];
+
+      months.forEach(m => {
+        const maxDay = new Date(year, m, 0).getDate();
+        sampleDays.forEach(d => {
+          if (d > maxDay) return;
+          const depDate = `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const retDate = addDays(depDate, stayDays - 1);
+          const est = estimateWindowLowestFare(originCode, destCode, depDate, retDate, routePref);
+          results.push({
+            depDate,
+            retDate,
+            stayDays,
+            month: m,
+            ...est
+          });
+        });
+      });
+
+      results.sort((a, b) => a.price - b.price);
+      return results;
+    }
+
+    function runBudgetFinder() {
+      const origin = document.getElementById('budgetOriginSelect').value;
+      const year = parseInt(document.getElementById('budgetYearSelect').value, 10);
+      const monthFilter = document.getElementById('budgetMonthSelect').value;
+      const stayDays = parseInt(document.getElementById('budgetDaysSelect').value, 10);
+      const routePref = document.getElementById('budgetRoutePrefSelect').value;
+      const budget = state.budgetTabAmount;
+
+      const fallbackBanner = document.getElementById('budgetFallbackBanner');
+      const headerEl = document.getElementById('budgetResultsHeader');
+      const grid = document.getElementById('budgetDestGrid');
+
+      if (state.budgetSubMode === 'dest') {
+        // MODE 1: Find Feasible Destinations + Recommended Cheapest Date Window
+        const allDestCandidates = Object.entries(DESTINATIONS)
+          .filter(([, d]) => state.budgetTabRegion === 'ALL' || d.region === state.budgetTabRegion)
+          .map(([code, d]) => {
+            const windows = scanFeasibleDateWindows(origin, code, year, monthFilter, stayDays, routePref);
+            const bestWin = windows[0];
+            return { code, ...d, bestWin };
+          })
+          .sort((a, b) => a.bestWin.price - b.bestWin.price);
+
+        const feasible = allDestCandidates.filter(item => item.bestWin.price <= budget);
+
+        if (feasible.length === 0 && allDestCandidates.length > 0) {
+          const minRequired = allDestCandidates[0].bestWin.price;
+          const shortfall = minRequired - budget;
+          const top3Closest = allDestCandidates.slice(0, 3);
+
+          fallbackBanner.classList.remove('hidden');
+          fallbackBanner.innerHTML = `
+            <div class="bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 border border-rose-200 rounded-2xl p-5 shadow-xs">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start gap-3.5">
+                  <div class="w-11 h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-coins text-xl"></i>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full">預算低於最低門檻</span>
+                      <h3 class="text-base sm:text-lg font-extrabold text-slate-800">
+                        ⚠️ 您的預算 ${formatTWD(budget)} 暫無可行地點，最低預算需 <span class="text-rose-700 underline">${formatTWD(minRequired)}</span> 起
+                      </h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600">
+                      距離最低可行行程（<strong>${ORIGINS[origin].short} → ${allDestCandidates[0].name}</strong>，${allDestCandidates[0].bestWin.depDate} 出發）僅差 <strong class="text-rose-700">${formatTWD(shortfall)}</strong>。以下為您列出最接近預算的 Top 3 最低價目的地：
+                    </p>
+                  </div>
+                </div>
+                <button type="button" onclick="syncBudgetInputs(${minRequired})" class="shrink-0 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>一鍵調整預算至最低門檻 ${formatTWD(minRequired)}</span>
+                </button>
+              </div>
+            </div>
+          `;
+
+          headerEl.innerHTML = `<div class="text-sm font-bold text-slate-700">最接近您預算的 Top 3 最低門檻方案（參考建議）：</div>`;
+          grid.innerHTML = top3Closest.map(item => renderBudgetDestCard(item, budget, origin, true)).join('');
+          return;
+        }
+
+        fallbackBanner.classList.add('hidden');
+        headerEl.innerHTML = `
+          <div class="text-sm text-slate-600">
+            在預算 <strong class="text-emerald-700">${formatTWD(budget)}</strong> 內，共找到 <strong class="text-aero-700 text-base">${feasible.length}</strong> 個可行全球目的地（已自動配對最省錢去回日期）
+          </div>
+        `;
+        grid.innerHTML = feasible.map(item => renderBudgetDestCard(item, budget, origin, false)).join('');
+
+      } else {
+        // MODE 2: Lock Destination, Find Feasible Departure & Return Date Windows
+        const targetDest = document.getElementById('budgetTargetDestSelect').value;
+        const destInfo = DESTINATIONS[targetDest];
+        const allWindows = scanFeasibleDateWindows(origin, targetDest, year, monthFilter, stayDays, routePref);
+        const feasibleWindows = allWindows.filter(w => w.price <= budget);
+
+        if (feasibleWindows.length === 0 && allWindows.length > 0) {
+          const minRequired = allWindows[0].price;
+          const shortfall = minRequired - budget;
+          const top3Windows = allWindows.slice(0, 3);
+
+          fallbackBanner.classList.remove('hidden');
+          fallbackBanner.innerHTML = `
+            <div class="bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 border border-rose-200 rounded-2xl p-5 shadow-xs">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start gap-3.5">
+                  <div class="w-11 h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-calendar-xmark text-xl"></i>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full">該航線預算不足</span>
+                      <h3 class="text-base sm:text-lg font-extrabold text-slate-800">
+                        ⚠️ 飛往「${destInfo.name} (${targetDest})」最低預算需 <span class="text-rose-700 underline">${formatTWD(minRequired)}</span> 起
+                      </h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600">
+                      您的預算 ${formatTWD(budget)} 還差 <strong class="text-rose-700">${formatTWD(shortfall)}</strong>。該航線最划算出發區間為 <strong class="text-emerald-700">${allWindows[0].depDate} ～ ${allWindows[0].retDate}</strong>（${allWindows[0].season.label}），以下為最接近預算的 Top 3 最低價日期：
+                    </p>
+                  </div>
+                </div>
+                <button type="button" onclick="syncBudgetInputs(${minRequired})" class="shrink-0 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>一鍵調整預算至 ${formatTWD(minRequired)}</span>
+                </button>
+              </div>
+            </div>
+          `;
+
+          headerEl.innerHTML = `<div class="text-sm font-bold text-slate-700">${ORIGINS[origin].short} → ${destInfo.name} 最接近預算的 Top 3 最低價去回日期：</div>`;
+          grid.innerHTML = top3Windows.map(win => renderBudgetDateCard(win, targetDest, budget, origin, true)).join('');
+          return;
+        }
+
+        fallbackBanner.classList.add('hidden');
+        headerEl.innerHTML = `
+          <div class="text-sm text-slate-600">
+            ${ORIGINS[origin].short} → <strong>${destInfo.name} (${targetDest})</strong> 在預算 <strong class="text-emerald-700">${formatTWD(budget)}</strong> 內，共找到 <strong class="text-aero-700 text-base">${feasibleWindows.length}</strong> 組可行去回日期（${stayDays}天${stayDays - 1}夜）
+          </div>
+        `;
+        grid.innerHTML = feasibleWindows.slice(0, 12).map(win => renderBudgetDateCard(win, targetDest, budget, origin, false)).join('');
+      }
+    }
+
+    function renderBudgetDestCard(item, budget, origin, isOverBudget) {
+      const w = item.bestWin;
+      const diff = budget - w.price;
+      return `
+        <div class="bg-white rounded-2xl border ${isOverBudget ? 'border-amber-300' : 'border-slate-200/90'} p-5 shadow-xs hover:shadow-md hover:border-aero-300 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-aero-50 text-aero-700">${item.region}</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full border ${w.season.badgeClass}">${w.season.label}・${w.season.reason}</span>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">${item.name} <span class="text-sm font-normal text-slate-500">(${item.code})・${item.country}</span></h3>
+
+            <div class="mt-3 bg-slate-50 rounded-xl p-3 border border-slate-100 space-y-1 text-xs">
+              <div class="flex items-center justify-between text-slate-600">
+                <span><i class="fa-regular fa-calendar text-aero-600 mr-1"></i>推薦去回日期</span>
+                <span class="font-bold text-slate-800">${w.depDate} ～ ${w.retDate}</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-600">
+                <span><i class="fa-solid fa-plane text-aero-600 mr-1"></i>推薦航空 / 航線</span>
+                <span class="font-semibold ${w.isDirect ? 'text-emerald-700' : 'text-amber-700'}">${w.airlineName}（${w.isDirect ? '直飛' : `經${w.hub}轉機`}）</span>
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-baseline justify-between">
+              <div>
+                <div class="text-[11px] text-slate-400">預估最低含稅來回</div>
+                <div class="text-xl font-extrabold ${isOverBudget ? 'text-rose-700' : 'text-aero-700'}">${formatTWD(w.price)}</div>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${isOverBudget ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">
+                ${isOverBudget ? `超出 ${formatTWD(Math.abs(diff))}` : `預算內省 ${formatTWD(diff)}`}
+              </span>
+            </div>
+          </div>
+
+          <button type="button" onclick="applyBudgetFinderSelection('${origin}', '${item.code}', '${w.depDate}', '${w.retDate}', ${!w.isDirect})" class="mt-4 w-full py-2.5 rounded-xl bg-aero-600 hover:bg-aero-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>套用此地點與日期比價</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function renderBudgetDateCard(win, destCode, budget, origin, isOverBudget) {
+      const destInfo = DESTINATIONS[destCode];
+      const diff = budget - win.price;
+      return `
+        <div class="bg-white rounded-2xl border ${isOverBudget ? 'border-amber-300' : 'border-slate-200/90'} p-5 shadow-xs hover:shadow-md hover:border-aero-300 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${win.stayDays}天${win.stayDays - 1}夜</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full border ${win.season.badgeClass}">${win.season.label}・${win.season.reason}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-800">
+              ${win.depDate} <span class="text-slate-400 font-normal">→</span> ${win.retDate}
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              ${ORIGINS[origin].short} (${origin}) 往返 ${destInfo.name} (${destCode})・${win.airlineName}（${win.isDirect ? '直飛' : `經${win.hub}轉機`}）
+            </p>
+
+            <div class="mt-3 pt-3 border-t border-slate-100 flex items-baseline justify-between">
+              <div>
+                <div class="text-[11px] text-slate-400">預估最低含稅來回</div>
+                <div class="text-xl font-extrabold ${isOverBudget ? 'text-rose-700' : 'text-aero-700'}">${formatTWD(win.price)}</div>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${isOverBudget ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">
+                ${isOverBudget ? `超出 ${formatTWD(Math.abs(diff))}` : `預算內省 ${formatTWD(diff)}`}
+              </span>
+            </div>
+          </div>
+
+          <button type="button" onclick="applyBudgetFinderSelection('${origin}', '${destCode}', '${win.depDate}', '${win.retDate}', ${!win.isDirect})" class="mt-4 w-full py-2.5 rounded-xl bg-aero-600 hover:bg-aero-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>套用此去回日期立即比價</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function applyBudgetFinderSelection(origin, destCode, depDate, retDate, useTransferMode) {
+      state.origin = origin;
+      state.dest = destCode;
+      state.tripType = 'round';
+      state.depDate = depDate;
+      state.retDate = retDate;
+      state.budget = state.budgetTabAmount;
+
+      document.getElementById('originSelect').value = origin;
+      document.getElementById('destSelect').value = destCode;
+      document.getElementById('depDateInput').value = depDate;
+      document.getElementById('retDateInput').value = retDate;
+      document.getElementById('budgetInput').value = state.budgetTabAmount;
+
+      if (useTransferMode) {
+        state.routeMode = 'budget_transfer';
+        document.getElementById('routeModeSelect').value = 'budget_transfer';
+      }
+      setTripType('round', false);
+      switchTab('search');
+      runSearch();
+      showToast(`已套用「${DESTINATIONS[destCode].name}」(${depDate} ～ ${retDate}) 與預算 ${formatTWD(state.budgetTabAmount)}`);
+    }
+
+    // =========================================================================
+    // 8. TAB 3: TAIWAN ANNUAL HOLIDAY & LEAVE STRATEGIES
+    // =========================================================================
+    function renderHolidayStrategies(year) {
+      document.getElementById('holidayYearSelect').value = year;
+      const { strategies } = getTaiwanHolidaysForYear(year);
+      const grid = document.getElementById('holidayStrategyGrid');
+
+      grid.innerHTML = strategies.map(s => `
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-aero-300 transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-lg font-bold text-slate-800">${year} ${s.title}</h3>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">請 ${s.leaveDays} 休 ${s.totalDays}</span>
+            </div>
+            <div class="text-xs font-semibold text-aero-700 bg-aero-50 px-3 py-1.5 rounded-lg inline-block mb-3">
+              <i class="fa-regular fa-calendar mr-1"></i>建議區間：${s.start} ～ ${s.end}（共 ${s.totalDays} 天）
+            </div>
+            <p class="text-sm text-slate-600 mb-3">${s.leaveText}</p>
+            <div class="text-xs text-slate-500">
+              <i class="fa-solid fa-earth-americas text-aero-500 mr-1"></i>適合航程：<strong class="text-slate-700">${s.recommendedRegion}</strong>
+            </div>
+          </div>
+          <button type="button" onclick="applyHolidayStrategy('${s.start}', '${s.end}', '${s.title}')" class="mt-4 w-full py-2.5 rounded-xl bg-aero-600 hover:bg-aero-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plane-departure"></i>
+            <span>套用此請假行程立即比價</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function applyHolidayStrategy(start, end, title) {
+      state.tripType = 'round';
+      state.depDate = start;
+      state.retDate = end;
+      document.getElementById('depDateInput').value = start;
+      document.getElementById('retDateInput').value = end;
+      setTripType('round', false);
+      switchTab('search');
+      runSearch();
+      showToast(`已套用「${title}」請假區間（${start} ～ ${end}）`);
+    }
+
+    // =========================================================================
+    // 9. EVENT HANDLERS & NAVIGATION
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['search', 'budget', 'holiday'].forEach(t => {
+        document.getElementById(`tabPanel-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (t === tabName) {
+          btn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-aero-800 shadow-sm transition flex items-center gap-1.5';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-sky-100 hover:bg-white/10 transition flex items-center gap-1.5';
+        }
+      });
+      if (tabName === 'budget') runBudgetFinder();
+      if (tabName === 'holiday') renderHolidayStrategies(state.calendarYear);
+    }
+
+    function setTripType(type, triggerSearch = true) {
+      state.tripType = type;
+      document.getElementById('btnRoundTrip').className = type === 'round'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-aero-700 shadow-sm transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('btnOneWay').className = type === 'oneway'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-aero-700 shadow-sm transition'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+      updateStayDurationUI();
+      if (triggerSearch) runSearch();
+    }
+
+    function handleDateChange(which) {
+      const dep = document.getElementById('depDateInput').value;
+      let ret = document.getElementById('retDateInput').value;
+      if (which === 'dep' && ret <= dep) {
+        ret = addDays(dep, 4);
+        document.getElementById('retDateInput').value = ret;
+      }
+      if (which === 'ret' && ret <= dep) {
+        ret = addDays(dep, 1);
+        document.getElementById('retDateInput').value = ret;
+      }
+      state.depDate = dep;
+      state.retDate = ret;
+      updateStayDurationUI();
+      runSearch();
+    }
+
+    function applyQuickDays(days) {
+      state.retDate = addDays(state.depDate, days - 1);
+      document.getElementById('retDateInput').value = state.retDate;
+      updateStayDurationUI();
+      runSearch();
+    }
+
+    function syncBudgetFromSearch() {
+      const v = parseInt(document.getElementById('budgetInput').value, 10);
+      state.budget = isNaN(v) ? null : v;
+      applyFiltersAndRender();
+    }
+
+    function handleSearchSubmit(e) {
+      e.preventDefault();
+      runSearch();
+    }
+
+    function runSearch() {
+      state.origin = document.getElementById('originSelect').value;
+      state.dest = document.getElementById('destSelect').value;
+      state.depDate = document.getElementById('depDateInput').value || '2026-12-18';
+      state.retDate = document.getElementById('retDateInput').value || addDays(state.depDate, 4);
+      state.pax = parseInt(document.getElementById('paxSelect').value, 10);
+      state.cabin = document.getElementById('cabinSelect').value;
+      state.routeMode = document.getElementById('routeModeSelect').value;
+      const bVal = parseInt(document.getElementById('budgetInput').value, 10);
+      state.budget = isNaN(bVal) ? null : bVal;
+
+      const d = new Date(state.depDate + 'T00:00:00');
+      state.calendarYear = d.getFullYear();
+      state.calendarMonth = d.getMonth();
+
+      state.currentFlights = generateFlights();
+      state.selectedAirlines = new Set(state.currentFlights.map(f => f.airline.code));
+      state.expandedFlightIds.clear();
+      if (state.currentFlights[0]) state.expandedFlightIds.add(state.currentFlights[0].id);
+
+      const season = getSeasonInfo(state.depDate, state.dest);
+      const pill = document.getElementById('selectedSeasonPill');
+      pill.className = `flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border ${season.badgeClass}`;
+      pill.innerHTML = `<i class="fa-solid fa-fire-flame-curved"></i><span>出發日：${season.label}（${season.reason}）</span>`;
+
+      updateStayDurationUI();
+      renderAnnualChart();
+      renderCalendar();
+      renderAirlineFilters();
+      applyFiltersAndRender();
+    }
+
+    function toggleCalendar() {
+      state.calendarOpen = !state.calendarOpen;
+      document.getElementById('calendarBody').classList.toggle('hidden', !state.calendarOpen);
+      document.getElementById('calendarToggleText').textContent = state.calendarOpen ? '收合月曆' : '展開月曆';
+      document.getElementById('calendarToggleIcon').classList.toggle('rotate-180', !state.calendarOpen);
+    }
+
+    function changeCalendarMonth(delta) {
+      state.calendarMonth += delta;
+      if (state.calendarMonth > 11) { state.calendarMonth = 0; state.calendarYear++; }
+      else if (state.calendarMonth < 0) { state.calendarMonth = 11; state.calendarYear--; }
+      renderAnnualChart();
+      renderCalendar();
+    }
+
+    function changeYearFromChart(y) {
+      state.calendarYear = parseInt(y, 10);
+      renderAnnualChart();
+      renderCalendar();
+    }
+
+    function jumpToMonth(mIdx) {
+      state.calendarMonth = mIdx;
+      if (!state.calendarOpen) toggleCalendar();
+      renderAnnualChart();
+      renderCalendar();
+    }
+
+    function selectCalendarDate(dateStr) {
+      if (state.tripType === 'oneway' || state.calendarPickStep === 'dep') {
+        state.depDate = dateStr;
+        document.getElementById('depDateInput').value = dateStr;
+        if (state.tripType === 'round') {
+          if (state.retDate <= dateStr) {
+            state.retDate = addDays(dateStr, 4);
+            document.getElementById('retDateInput').value = state.retDate;
+          }
+          state.calendarPickStep = 'ret';
+        }
+        runSearch();
+      } else {
+        if (dateStr <= state.depDate) {
+          state.depDate = dateStr;
+          state.retDate = addDays(dateStr, 4);
+        } else {
+          state.retDate = dateStr;
+        }
+        document.getElementById('depDateInput').value = state.depDate;
+        document.getElementById('retDateInput').value = state.retDate;
+        state.calendarPickStep = 'dep';
+        runSearch();
+      }
+    }
+
+    function toggleFlightExpand(id) {
+      if (state.expandedFlightIds.has(id)) state.expandedFlightIds.delete(id);
+      else state.expandedFlightIds.add(id);
+      applyFiltersAndRender();
+    }
+
+    function toggleAirlineFilter(code) {
+      if (state.selectedAirlines.has(code)) state.selectedAirlines.delete(code);
+      else state.selectedAirlines.add(code);
+      applyFiltersAndRender();
+    }
+
+    function resetFilters() {
+      document.getElementById('filterDirect').checked = false;
+      document.getElementById('filterBaggage').checked = false;
+      document.getElementById('filterBudget').checked = false;
+      document.querySelectorAll('.channel-filter').forEach(el => el.checked = true);
+      state.routeMode = 'smart';
+      document.getElementById('routeModeSelect').value = 'smart';
+      state.selectedAirlines = new Set(state.currentFlights.map(f => f.airline.code));
+      renderAirlineFilters();
+      applyFiltersAndRender();
+    }
+
+    // =========================================================================
+    // 10. BOOKING MODAL & TOAST
+    // =========================================================================
+    function openBookingModal(flightId, channelId) {
+      const flight = state.currentFlights.find(f => f.id === flightId);
+      if (!flight) return;
+      const ch = flight.channels.find(c => c.id === channelId);
+      if (!ch) return;
+      state.activeBooking = { flight, ch };
+
+      const total = ch.price * state.pax;
+      const taxes = Math.round(total * 0.22);
+      const baseFare = total - taxes;
+      const stayInfo = state.tripType === 'round'
+        ? `${state.depDate} 出發 ～ ${state.retDate} 回程（${diffDays(state.depDate, state.retDate) + 1}天${diffDays(state.depDate, state.retDate)}夜）`
+        : `${state.depDate} 單程出發`;
+
+      document.getElementById('modalBodyContent').innerHTML = `
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800">${flight.airline.name} (${flight.flightNo})</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full border ${flight.season.badgeClass}">${flight.season.label}</span>
+          </div>
+          <div class="text-sm font-bold text-aero-800">
+            ${ORIGINS[flight.origin].name} (${flight.origin}) → ${DESTINATIONS[flight.dest].name} (${flight.dest})
+          </div>
+          <div class="text-xs text-slate-600">${stayInfo}</div>
+          <div class="text-xs text-slate-500">
+            起降：${flight.depTime} - ${flight.arrTime}・${flight.isDirect ? '直飛' : `經 ${flight.transferHub} 轉機（中轉約 ${Math.floor(flight.layoverMin / 60)}小時${flight.layoverMin % 60}分）`}
+          </div>
+        </div>
+
+        <div class="space-y-2 text-sm">
+          <div class="flex justify-between"><span class="text-slate-500">訂購通路</span><span class="font-bold text-aero-700">${ch.provider}（${ch.categoryLabel}）</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">託運行李</span><span class="font-medium ${ch.includesBaggage ? 'text-emerald-700' : 'text-rose-600'}">${ch.baggageText}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">通路特色</span><span class="text-slate-700">${ch.perk}</span></div>
+        </div>
+
+        <div class="border-t border-slate-200 pt-3 space-y-1.5 text-sm">
+          <div class="flex justify-between text-slate-600"><span>機票票面價（${state.pax} 位・${state.cabin === 'economy' ? '經濟艙' : '商務艙'}）</span><span>${formatTWD(baseFare)}</span></div>
+          <div class="flex justify-between text-slate-600"><span>機場稅與燃油附加費</span><span>${formatTWD(taxes)}</span></div>
+          <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-dashed border-slate-200">
+            <span>含稅總計</span><span class="text-aero-700 text-lg">${formatTWD(total)}</span>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('bookingModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('bookingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmRedirect() {
+      const provider = state.activeBooking ? state.activeBooking.ch.provider : '訂購平台';
+      closeBookingModal();
+      showToast(`已模擬導向「${provider}」完成訂購！`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => { toast.classList.add('hidden'); toast.classList.remove('flex'); }, 3200);
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      populateSelectors();
+      document.getElementById('depDateInput').value = state.depDate;
+      document.getElementById('retDateInput').value = state.retDate;
+      runSearch();
+    });
+  </script>
+</body>
+</html>
