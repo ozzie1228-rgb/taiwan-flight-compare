@@ -537,12 +537,17 @@
         </button>
       </div>
       <div id="modalBodyContent" class="p-6 space-y-4 max-h-[70vh] overflow-y-auto"></div>
-      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
-        <button type="button" onclick="closeBookingModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 transition">返回比較</button>
-        <button type="button" onclick="confirmRedirect()" class="px-5 py-2 rounded-xl bg-aero-600 hover:bg-aero-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
-          <span>前往平台完成訂購</span>
-          <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="copyItinerarySummary()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <i class="fa-regular fa-copy"></i><span>複製行程明細</span>
         </button>
+        <div class="flex items-center gap-2.5 ml-auto">
+          <button type="button" onclick="closeBookingModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100 transition">返回比較</button>
+          <a id="modalExternalLink" href="#" target="_blank" rel="noopener noreferrer" onclick="handleExternalLinkClick()" class="px-5 py-2 rounded-xl bg-aero-600 hover:bg-aero-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <span id="modalExternalBtnText">前往平台完成訂購</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -624,14 +629,66 @@
       QF: { code: 'QF', name: '澳洲航空', type: 'FSC', color: 'bg-red-600', baggage: '含 30kg 託運', priceFactor: 0.93 },
     };
 
-    // =========================================================================
-    // 2. DYNAMIC MULTI-YEAR TAIWAN HOLIDAY ENGINE (2026 - 2035+)
-    // =========================================================================
-    const chineseCalFormatter = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric' });
-    const yearHolidayCache = {};
+    const AIRLINE_OFFICIAL_URLS = {
+      CI: 'https://www.china-airlines.com/tw/zh',
+      BR: 'https://www.evaair.com/zh-tw/index.html',
+      JX: 'https://www.starlux-airlines.com/zh-TW',
+      IT: 'https://www.tigerairtw.com/zh-tw/',
+      JL: 'https://www.jal.co.jp/twl/zhtw/',
+      NH: 'https://www.ana.co.jp/zh/tw/',
+      KE: 'https://www.koreanair.com/?hl=zh-tw',
+      OZ: 'https://flyasiana.com/C/TW/ZH/index',
+      MM: 'https://www.flypeach.com/tw',
+      CX: 'https://www.cathaypacific.com/cx/zh_TW.html',
+      SQ: 'https://www.singaporeair.com/zh_TW/tw/home',
+      TG: 'https://www.thaiairways.com/zh_TW/index.page',
+      VN: 'https://www.vietnamairlines.com/tw/zh/home',
+      TR: 'https://www.flyscoot.com/zhtw',
+      AK: 'https://www.airasia.com/zh/tw',
+      EK: 'https://www.emirates.com/tw/chinese/',
+      TK: 'https://www.turkishairlines.com/zh-tw/',
+      KL: 'https://www.klm.com.tw/',
+      AF: 'https://wwws.airfrance.com.tw/',
+      UA: 'https://www.united.com/zh-hant/tw',
+      DL: 'https://zt.delta.com/',
+      AC: 'https://www.aircanada.com/tw/zh/aco/home.html',
+      NZ: 'https://www.airnewzealand.tw/',
+      QF: 'https://www.qantas.com/tw/en.html',
+    };
 
-    function formatDateYMD(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    // Build real deep-link URLs for Official Airlines, TW Travel Agencies, and OTAs
+    function buildPlatformBookingUrl(flight, channel) {
+      const orig = flight.origin;
+      const dest = flight.dest;
+      const dep = state.depDate;
+      const ret = state.retDate;
+      const isRound = state.tripType === 'round';
+      const pax = state.pax;
+      const cabin = state.cabin;
+
+      if (channel.category === 'official') {
+        return AIRLINE_OFFICIAL_URLS[flight.airline.code] || 'https://www.skyscanner.com.tw/';
+      }
+
+      if (channel.category === 'agency') {
+        if (channel.provider.includes('易遊網')) {
+          return `https://flight.eztravel.com.tw/tickets-${isRound ? 'roundtrip' : 'oneway'}-${orig.toLowerCase()}-${dest.toLowerCase()}/?depdate=${dep}${isRound ? `&retdate=${ret}` : ''}&adult=${pax}`;
+        }
+        if (channel.provider.includes('雄獅')) {
+          return `https://flight.liontravel.com/search?FromCity=${orig}&ToCity=${dest}&GoDate=${dep}${isRound ? `&BackDate=${ret}` : ''}&Adult=${pax}`;
+        }
+        return `https://www.colatour.com.tw/C10A_Ticket/C10A01_AirTicket.aspx`;
+      }
+
+      // International OTAs with query parameters
+      if (channel.provider === 'Trip.com') {
+        return `https://tw.trip.com/flights/${orig.toLowerCase()}-to-${dest.toLowerCase()}/tickets-${orig.toLowerCase()}-${dest.toLowerCase()}?dcity=${orig.toLowerCase()}&acity=${dest.toLowerCase()}&ddate=${dep}${isRound ? `&rdate=${ret}&flighttype=rt` : '&flighttype=ow'}&class=${cabin === 'business' ? 'c' : 'y'}&quantity=${pax}`;
+      }
+      if (channel.provider === 'Agoda') {
+        return `https://www.agoda.com/zh-tw/flights/results?departureFrom=${orig}&arrivalTo=${dest}&departureDate=${dep}${isRound ? `&returnDate=${ret}` : ''}&adults=${pax}&cabinClass=${cabin === 'business' ? 'Business' : 'Economy'}`;
+      }
+      // Kiwi.com
+      return `https://www.kiwi.com/tw/search/results/${orig.toLowerCase()}/${dest.toLowerCase()}/${dep}/${isRound ? ret : 'no-return'}?adults=${pax}&cabin=${cabin === 'business' ? 'C' : 'M'}`;
     }
 
     function addDays(dateStr, days) {
@@ -785,57 +842,158 @@
     }
 
     // =========================================================================
-    // 3. APPLICATION STATE
+    // 5. FLIGHT & 3-CHANNEL GENERATOR (DIRECT + SMART TRANSFER, ROUND-TRIP)
     // =========================================================================
-    const state = {
-      activeTab: 'search',
-      tripType: 'round',
-      routeMode: 'smart',
-      origin: 'TPE',
-      dest: 'TYO',
-      depDate: '2026-12-18',
-      retDate: '2026-12-22',
-      pax: 1,
-      cabin: 'economy',
-      budget: null, // null or number
-      calendarYear: 2026,
-      calendarMonth: 11,
-      calendarOpen: true,
-      calendarPickStep: 'dep', // 'dep' | 'ret'
-      currentFlights: [],
-      expandedFlightIds: new Set(),
-      selectedAirlines: new Set(Object.keys(AIRLINES)),
-      budgetSubMode: 'dest', // 'dest' | 'date'
-      budgetTabAmount: 20000,
-      budgetTabRegion: 'ALL',
-      activeBooking: null,
-    };
+    function generateFlights() {
+      const destInfo = DESTINATIONS[state.dest];
+      const season = getSeasonInfo(state.depDate, state.dest);
+      const rand = seededRandom(`${state.origin}-${state.dest}-${state.depDate}-${state.retDate}-${state.tripType}-${state.cabin}`);
 
-    // =========================================================================
-    // 4. SEASONALITY ENGINE (DYNAMIC HOLIDAY + REGIONAL SEASONALITY)
-    // =========================================================================
-    function getSeasonInfo(dateStr, destCode) {
-      const dObj = new Date(dateStr + 'T00:00:00');
-      const year = dObj.getFullYear();
-      const m = dObj.getMonth() + 1;
-      const day = dObj.getDate();
-      const dow = dObj.getDay();
+      const isRound = state.tripType === 'round';
+      const tripMult = isRound ? 1.0 : 0.58;
+      const cabinMult = state.cabin === 'business' ? 2.45 : 1.0;
+      const originMult = state.origin === 'TPE' ? 1.0 : 1.05;
 
-      const { holidayMap } = getTaiwanHolidaysForYear(year);
-      let score = 0;
-      const reasons = [];
+      const flights = [];
 
-      if (holidayMap[dateStr]) {
-        score += 3;
-        reasons.push(`台灣${holidayMap[dateStr]}`);
-      } else {
-        for (let offset = -2; offset <= 2; offset++) {
-          const adj = addDays(dateStr, offset);
-          if (holidayMap[adj]) {
-            score += 2;
-            reasons.push(`${holidayMap[adj]}前後`);
-            break;
+      function createFlightObj(airlineCode, isDirect, transferHub, idx) {
+        const airline = AIRLINES[airlineCode];
+        if (!airline) return;
+        if (state.cabin === 'business' && airline.type === 'LCC') return;
+
+        const pad = n => String(n).padStart(2, '0');
+
+        // Outbound leg
+        const depHour = 6 + Math.floor(rand() * 15);
+        const depMin = [0, 10, 15, 25, 30, 40, 45, 55][Math.floor(rand() * 8)];
+        const layoverMin = isDirect ? 0 : (110 + Math.floor(rand() * 130));
+        const duration = destInfo.durationMin + layoverMin + Math.floor((rand() - 0.5) * 20);
+        const arrTotalMin = depHour * 60 + depMin + duration;
+        const arrHour = Math.floor(arrTotalMin / 60) % 24;
+        const arrMin = arrTotalMin % 60;
+        const nextDay = arrTotalMin >= 1440 ? '+1' : '';
+
+        const baseNum = 100 + Math.floor(rand() * 870);
+        const flightNo = `${airline.code}${baseNum}`;
+
+        // Return leg (for Round-Trip)
+        const retDepHour = 10 + Math.floor(rand() * 11);
+        const retDepMin = [0, 15, 20, 30, 40, 50][Math.floor(rand() * 6)];
+        const retLayoverMin = isDirect ? 0 : (105 + Math.floor(rand() * 125));
+        const retDuration = destInfo.durationMin + retLayoverMin + Math.floor((rand() - 0.4) * 20);
+        const retArrTotalMin = retDepHour * 60 + retDepMin + retDuration;
+        const retArrHour = Math.floor(retArrTotalMin / 60) % 24;
+        const retArrMin = retArrTotalMin % 60;
+        const retNextDay = retArrTotalMin >= 1440 ? '+1' : '';
+        const retFlightNo = `${airline.code}${baseNum + 1}`;
+
+        // Smart transfer discount: 16% - 24% cheaper than direct
+        const transferDiscount = isDirect ? 1.0 : (0.76 + rand() * 0.08);
+        const baseOfficial = Math.round(
+          (destInfo.baseFare * airline.priceFactor * season.multiplier * tripMult * cabinMult * originMult * transferDiscount * (0.95 + rand() * 0.1)) / 50
+        ) * 50;
+
+        const flightShell = {
+          id: flightNo,
+          airline,
+          flightNo,
+          retFlightNo,
+          isRoundTrip: isRound,
+          origin: state.origin,
+          dest: state.dest,
+          depDate: state.depDate,
+          retDate: state.retDate,
+          depTime: `${pad(depHour)}:${pad(depMin)}`,
+          arrTime: `${pad(arrHour)}:${pad(arrMin)}${nextDay}`,
+          retDepTime: `${pad(retDepHour)}:${pad(retDepMin)}`,
+          retArrTime: `${pad(retArrHour)}:${pad(retArrMin)}${retNextDay}`,
+          depMinutes: depHour * 60 + depMin,
+          duration,
+          retDuration,
+          layoverMin,
+          retLayoverMin,
+          isDirect,
+          transferHub,
+          season,
+          officialPrice: baseOfficial,
+        };
+
+        // 3 Channels: Official, 2 TW Agencies, 2 OTAs
+        const channels = [
+          {
+            id: `${flightNo}-off`, category: 'official', categoryLabel: '航空公司官網',
+            provider: `${airline.name}官網`, tag: '官網直購・退改方便', tagClass: 'bg-sky-50 text-sky-700 border-sky-200',
+            price: baseOfficial, includesBaggage: airline.type === 'FSC', baggageText: airline.baggage, perk: '可累積哩程・官網售後保障'
           }
+        ];
+
+        const agencies = [
+          { name: '易遊網 ezTravel', perk: '支援國旅卡・刷卡 6 期 0 利率' },
+          { name: '雄獅旅遊', perk: '在地中文客服・可加購接送' },
+          { name: '可樂旅遊', perk: '支援分期・自由行加購優惠' }
+        ];
+        [agencies[idx % 3], agencies[(idx + 1) % 3]].forEach((ag, aIdx) => {
+          channels.push({
+            id: `${flightNo}-ag${aIdx}`, category: 'agency', categoryLabel: '台灣旅行社',
+            provider: ag.name, tag: '分期 / 國旅卡 / 在地客服', tagClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            price: Math.round((baseOfficial * (0.95 + rand() * 0.06)) / 50) * 50,
+            includesBaggage: airline.type === 'FSC', baggageText: airline.baggage, perk: ag.perk
+          });
+        });
+
+        const otas = [{ name: 'Trip.com', noBag: 0.25 }, { name: 'Agoda', noBag: 0.35 }, { name: 'Kiwi.com', noBag: 0.5 }];
+        [otas[idx % 3], otas[(idx + 2) % 3]].forEach((ota, oIdx) => {
+          const hasBag = airline.type === 'FSC' && rand() > ota.noBag;
+          const mult = (airline.type === 'FSC' && !hasBag) ? 0.89 : (0.92 + rand() * 0.06);
+          channels.push({
+            id: `${flightNo}-ota${oIdx}`, category: 'ota', categoryLabel: '國際 OTA',
+            provider: ota.name, tag: '常有低價優惠', tagClass: 'bg-amber-50 text-amber-800 border-amber-200',
+            price: Math.round((baseOfficial * mult) / 50) * 50,
+            includesBaggage: hasBag, baggageText: hasBag ? '含 23kg 託運 x1' : '不含託運（僅手提）', perk: '海外交易手續費依發卡行'
+          });
+        });
+
+        channels.forEach(ch => {
+          ch.bookingUrl = buildPlatformBookingUrl(flightShell, ch);
+        });
+        channels.sort((a, b) => a.price - b.price);
+
+        flights.push({
+          ...flightShell,
+          channels
+        });
+      }
+
+      destInfo.directAirlines.forEach((code, i) => createFlightObj(code, true, '', i));
+      destInfo.transferAirlines.forEach((item, i) => createFlightObj(item.code, false, item.hub, i + 10));
+
+      return flights;
+    }
+
+    // =========================================================================
+    // 6. RENDERING FUNCTIONS
+    // =========================================================================
+    function populateSelectors() {
+      // Grouped Destinations (for both Tab 1 and Tab 2)
+      const regions = ['東北亞', '東南亞/港澳', '歐洲', '美洲', '紐澳太平洋'];
+      const destGroupedHtml = regions.map(reg => {
+        const opts = Object.entries(DESTINATIONS)
+          .filter(([, v]) => v.region === reg)
+          .map(([code, v]) => `<option value="${code}" ${code === state.dest ? 'selected' : ''}>${v.name} (${code}) - ${v.country}</option>`)
+          .join('');
+        return `<optgroup label="── ${reg} ──">${opts}</optgroup>`;
+      }).join('');
+
+      document.getElementById('destSelect').innerHTML = destGroupedHtml;
+      document.getElementById('budgetTargetDestSelect').innerHTML = destGroupedHtml;
+
+      // Years 2026 - 2035 (populate ALL year dropdowns including Budget Finder)
+      const yearOpts = Array.from({ length: 10 }, (_, i) => 2026 + i)
+        .map(y => `<option value="${y}">${y} 年</option>`).join('');
+      document.getElementById('chartYearSelect').innerHTML = yearOpts;
+      document.getElementById('holidayYearSelect').innerHTML = yearOpts;
+      document.getElementById('budgetYearSelect').innerHTML = yearOpts;
+    }
         }
       }
 
@@ -1312,70 +1470,120 @@
         const diffOfficial = flight.officialPrice - bestCh.price;
         const isExpanded = state.expandedFlightIds.has(flight.id);
         const durH = Math.floor(flight.duration / 60), durM = flight.duration % 60;
+        const retDurH = Math.floor(flight.retDuration / 60), retDurM = flight.retDuration % 60;
         const fitsBudget = state.budget && bestCh.price <= state.budget;
+        const priceTypeLabel = flight.isRoundTrip ? '來回含稅總價' : '單程含稅總價';
 
         return `
           <article class="bg-white rounded-2xl shadow-sm border ${fitsBudget ? 'border-emerald-300' : 'border-slate-200/90'} overflow-hidden hover:border-aero-300 transition">
             <div class="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="flex items-start sm:items-center gap-4 flex-1">
-                <div class="w-12 h-12 rounded-xl ${flight.airline.color} text-white font-bold flex flex-col items-center justify-center shrink-0">
+              <div class="flex items-start gap-3.5 sm:gap-4 flex-1">
+                <div class="w-12 h-12 rounded-xl ${flight.airline.color} text-white font-bold flex flex-col items-center justify-center shrink-0 mt-0.5">
                   <span class="text-sm leading-none">${flight.airline.code}</span>
                   <span class="text-[9px] opacity-80 mt-0.5">${flight.airline.type}</span>
                 </div>
 
-                <div class="flex-1 min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                <div class="flex-1 min-w-0 space-y-3">
+                  <!-- Airline & Trip Type Badges -->
+                  <div class="flex flex-wrap items-center gap-1.5">
                     <span class="font-bold text-slate-800">${flight.airline.name}</span>
-                    <span class="text-xs font-mono text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">${flight.flightNo}</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-md ${flight.isRoundTrip ? 'bg-aero-50 text-aero-700 border border-aero-200' : 'bg-slate-100 text-slate-600'}">
+                      ${flight.isRoundTrip ? '來回機票（去程+回程）' : '單程機票'}
+                    </span>
                     <span class="text-xs font-semibold px-2 py-0.5 rounded-full border ${flight.season.badgeClass}">${flight.season.label}・${flight.season.reason}</span>
                     ${fitsBudget ? '<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">✅ 符合預算</span>' : ''}
                   </div>
 
-                  <div class="flex items-center gap-3 sm:gap-5">
+                  <!-- Outbound Leg -->
+                  <div class="flex items-center gap-2.5 sm:gap-4 ${flight.isRoundTrip ? 'pb-2.5 border-b border-dashed border-slate-200' : ''}">
+                    <div class="w-16 sm:w-20 shrink-0">
+                      <span class="inline-block text-[10px] font-bold bg-aero-600 text-white px-1.5 py-0.5 rounded">去程</span>
+                      <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${flight.depDate.slice(5)}</div>
+                      <div class="text-[10px] font-mono text-slate-400">${flight.flightNo}</div>
+                    </div>
+
                     <div>
-                      <div class="text-lg sm:text-xl font-bold text-slate-900">${flight.depTime}</div>
+                      <div class="text-base sm:text-lg font-bold text-slate-900">${flight.depTime}</div>
                       <div class="text-xs text-slate-500 font-medium">${flight.origin} ${ORIGINS[flight.origin].short}</div>
                     </div>
 
-                    <div class="flex-1 max-w-[170px] flex flex-col items-center">
-                      <span class="text-[11px] text-slate-500 mb-1">${durH}小時${durM}分</span>
+                    <div class="flex-1 max-w-[160px] flex flex-col items-center">
+                      <span class="text-[10px] sm:text-[11px] text-slate-500 mb-0.5">${durH}小時${durM}分</span>
                       <div class="w-full h-[2px] bg-slate-200 relative flex items-center justify-center">
                         <i class="fa-solid fa-plane text-aero-500 text-xs bg-white px-1"></i>
                       </div>
-                      <span class="text-[11px] font-semibold mt-1 text-center ${flight.isDirect ? 'text-emerald-600' : 'text-amber-600'}">
+                      <span class="text-[10px] sm:text-[11px] font-semibold mt-0.5 text-center truncate max-w-full ${flight.isDirect ? 'text-emerald-600' : 'text-amber-600'}">
                         ${flight.isDirect ? '直飛' : `轉機 (${flight.transferHub})`}
                       </span>
                     </div>
 
                     <div>
-                      <div class="text-lg sm:text-xl font-bold text-slate-900">${flight.arrTime}</div>
+                      <div class="text-base sm:text-lg font-bold text-slate-900">${flight.arrTime}</div>
                       <div class="text-xs text-slate-500 font-medium">${flight.dest} ${DESTINATIONS[flight.dest].name}</div>
                     </div>
                   </div>
+
+                  <!-- Return Leg (Shown when Round-Trip is selected) -->
+                  ${flight.isRoundTrip ? `
+                    <div class="flex items-center gap-2.5 sm:gap-4">
+                      <div class="w-16 sm:w-20 shrink-0">
+                        <span class="inline-block text-[10px] font-bold bg-slate-700 text-white px-1.5 py-0.5 rounded">回程</span>
+                        <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${flight.retDate.slice(5)}</div>
+                        <div class="text-[10px] font-mono text-slate-400">${flight.retFlightNo}</div>
+                      </div>
+
+                      <div>
+                        <div class="text-base sm:text-lg font-bold text-slate-900">${flight.retDepTime}</div>
+                        <div class="text-xs text-slate-500 font-medium">${flight.dest} ${DESTINATIONS[flight.dest].name}</div>
+                      </div>
+
+                      <div class="flex-1 max-w-[160px] flex flex-col items-center">
+                        <span class="text-[10px] sm:text-[11px] text-slate-500 mb-0.5">${retDurH}小時${retDurM}分</span>
+                        <div class="w-full h-[2px] bg-slate-200 relative flex items-center justify-center">
+                          <i class="fa-solid fa-plane fa-flip-horizontal text-slate-500 text-xs bg-white px-1"></i>
+                        </div>
+                        <span class="text-[10px] sm:text-[11px] font-semibold mt-0.5 text-center truncate max-w-full ${flight.isDirect ? 'text-emerald-600' : 'text-amber-600'}">
+                          ${flight.isDirect ? '直飛' : `轉機 (${flight.transferHub})`}
+                        </span>
+                      </div>
+
+                      <div>
+                        <div class="text-base sm:text-lg font-bold text-slate-900">${flight.retArrTime}</div>
+                        <div class="text-xs text-slate-500 font-medium">${flight.origin} ${ORIGINS[flight.origin].short}</div>
+                      </div>
+                    </div>
+                  ` : ''}
                 </div>
               </div>
 
-              <div class="flex sm:flex-row md:flex-col items-center md:items-end justify-between border-t md:border-t-0 pt-3 md:pt-0 border-slate-100 gap-2 shrink-0 md:min-w-[180px]">
+              <div class="flex sm:flex-row md:flex-col items-center md:items-end justify-between border-t md:border-t-0 pt-3 md:pt-0 border-slate-100 gap-2 shrink-0 md:min-w-[195px]">
                 <div class="text-left md:text-right">
-                  <div class="text-xs text-slate-500">最低含稅價（${state.pax} 位）</div>
+                  <div class="text-xs font-semibold text-slate-600">${priceTypeLabel}（${state.pax} 位）</div>
                   <div class="text-2xl font-extrabold text-aero-700">${formatTWD(totalBest)}</div>
-                  <div class="text-[11px] font-semibold ${diffOfficial > 0 ? 'text-emerald-600' : 'text-slate-500'}">
-                    ${diffOfficial > 0 ? `比官網省 ${formatTWD(diffOfficial * state.pax)}` : '官網即為最低價'}
+                  ${state.pax > 1 ? `<div class="text-[11px] text-slate-500">每人${flight.isRoundTrip ? '來回' : '單程'} ${formatTWD(bestCh.price)}</div>` : ''}
+                  <div class="text-[11px] font-semibold mt-0.5 ${diffOfficial > 0 ? 'text-emerald-600' : 'text-slate-500'}">
+                    ${diffOfficial > 0 ? `${bestCh.provider} 比官網省 ${formatTWD(diffOfficial * state.pax)}` : `${bestCh.provider}・最低價`}
                   </div>
                 </div>
 
-                <button type="button" onclick="toggleFlightExpand('${flight.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${isExpanded ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-aero-50 text-aero-700 border-aero-200 hover:bg-aero-100'}">
-                  <span>${isExpanded ? '收合通路比價' : `展開 ${flight.visibleChannels.length} 通路比價`}</span>
-                  <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="toggleFlightExpand('${flight.id}')" class="px-3 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1 ${isExpanded ? 'bg-slate-100 text-slate-700 border-slate-300' : 'bg-aero-50 text-aero-700 border-aero-200 hover:bg-aero-100'}">
+                    <span>${isExpanded ? '收合通路' : `${flight.visibleChannels.length} 通路比價`}</span>
+                    <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+                  </button>
+                  <a href="${bestCh.bookingUrl}" target="_blank" rel="noopener noreferrer" onclick="showToast('已開啟 ${bestCh.provider} 訂票搜尋頁面')" class="px-3 py-2 rounded-xl bg-aero-600 hover:bg-aero-700 text-white text-xs font-semibold shadow-xs transition flex items-center gap-1" title="直接前往最低價平台購票">
+                    <span>購票</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                  </a>
+                </div>
               </div>
             </div>
 
             ${isExpanded ? `
               <div class="bg-slate-50/80 border-t border-slate-200/80 p-4 sm:p-5">
-                <div class="text-xs font-bold text-slate-500 mb-3 flex items-center justify-between">
-                  <span>三大通路即時比價（官網 vs 台灣旅行社 vs 國際 OTA）</span>
-                  <span class="font-normal text-slate-400">均已含稅金與燃油費</span>
+                <div class="text-xs font-bold text-slate-500 mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <span>三大通路即時比價（${flight.isRoundTrip ? '去回程來回含稅總價' : '單程含稅總價'}）</span>
+                  <span class="font-normal text-slate-400">點擊「前往訂購」可直接跳轉至該平台搜尋結果頁</span>
                 </div>
                 <div class="space-y-2.5">
                   ${flight.visibleChannels.map((ch, idx) => {
@@ -1396,12 +1604,18 @@
                             <span><i class="fa-regular fa-circle-check mr-1 text-slate-400"></i>${ch.perk}</span>
                           </div>
                         </div>
-                        <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
+                        <div class="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
                           <div class="text-left sm:text-right">
                             <div class="text-base font-bold text-slate-900">${formatTWD(chTotal)}</div>
                             <div class="text-[11px] ${diff < 0 ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">${diffText}</div>
                           </div>
-                          <button type="button" onclick="openBookingModal('${flight.id}', '${ch.id}')" class="px-4 py-2 rounded-xl bg-aero-600 hover:bg-aero-700 text-white text-xs font-semibold transition">前往訂購</button>
+                          <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="openBookingModal('${flight.id}', '${ch.id}')" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">明細</button>
+                            <a href="${ch.bookingUrl}" target="_blank" rel="noopener noreferrer" onclick="showToast('正在開啟 ${ch.provider} 購票頁面...')" class="px-3.5 py-2 rounded-xl bg-aero-600 hover:bg-aero-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                              <span>前往訂購</span>
+                              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                          </div>
                         </div>
                       </div>
                     `;
@@ -1805,7 +2019,11 @@
           btn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-sky-100 hover:bg-white/10 transition flex items-center gap-1.5';
         }
       });
-      if (tabName === 'budget') runBudgetFinder();
+      if (tabName === 'budget') {
+        document.getElementById('budgetOriginSelect').value = state.origin;
+        document.getElementById('budgetYearSelect').value = state.calendarYear;
+        runBudgetFinder();
+      }
       if (tabName === 'holiday') renderHolidayStrategies(state.calendarYear);
     }
 
@@ -1979,23 +2197,41 @@
       const total = ch.price * state.pax;
       const taxes = Math.round(total * 0.22);
       const baseFare = total - taxes;
-      const stayInfo = state.tripType === 'round'
-        ? `${state.depDate} 出發 ～ ${state.retDate} 回程（${diffDays(state.depDate, state.retDate) + 1}天${diffDays(state.depDate, state.retDate)}夜）`
-        : `${state.depDate} 單程出發`;
+      const stayInfo = flight.isRoundTrip
+        ? `${flight.depDate} 去程 ～ ${flight.retDate} 回程（${diffDays(flight.depDate, flight.retDate) + 1}天${diffDays(flight.depDate, flight.retDate)}夜）`
+        : `${flight.depDate} 單程出發`;
 
       document.getElementById('modalBodyContent').innerHTML = `
-        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-1.5">
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-800">${flight.airline.name} (${flight.flightNo})</span>
+            <span class="font-bold text-slate-800">${flight.airline.name}・${flight.isRoundTrip ? '來回機票' : '單程機票'}</span>
             <span class="text-xs font-semibold px-2 py-0.5 rounded-full border ${flight.season.badgeClass}">${flight.season.label}</span>
           </div>
-          <div class="text-sm font-bold text-aero-800">
-            ${ORIGINS[flight.origin].name} (${flight.origin}) → ${DESTINATIONS[flight.dest].name} (${flight.dest})
+          <div class="text-xs font-medium text-slate-600">${stayInfo}</div>
+
+          <div class="bg-white rounded-lg p-2.5 border border-slate-200/80 space-y-1 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-aero-700"><i class="fa-solid fa-plane-departure mr-1"></i>去程 (${flight.depDate})</span>
+              <span class="font-mono text-slate-500">${flight.flightNo}</span>
+            </div>
+            <div class="font-semibold text-slate-800">
+              ${ORIGINS[flight.origin].short} (${flight.origin}) ${flight.depTime} → ${DESTINATIONS[flight.dest].name} (${flight.dest}) ${flight.arrTime}
+            </div>
+            <div class="text-slate-500">${flight.isDirect ? '直飛航班' : `經 ${flight.transferHub} 轉機（中轉約 ${Math.floor(flight.layoverMin / 60)}小時${flight.layoverMin % 60}分）`}</div>
           </div>
-          <div class="text-xs text-slate-600">${stayInfo}</div>
-          <div class="text-xs text-slate-500">
-            起降：${flight.depTime} - ${flight.arrTime}・${flight.isDirect ? '直飛' : `經 ${flight.transferHub} 轉機（中轉約 ${Math.floor(flight.layoverMin / 60)}小時${flight.layoverMin % 60}分）`}
-          </div>
+
+          ${flight.isRoundTrip ? `
+            <div class="bg-white rounded-lg p-2.5 border border-slate-200/80 space-y-1 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-700"><i class="fa-solid fa-plane-arrival mr-1"></i>回程 (${flight.retDate})</span>
+                <span class="font-mono text-slate-500">${flight.retFlightNo}</span>
+              </div>
+              <div class="font-semibold text-slate-800">
+                ${DESTINATIONS[flight.dest].name} (${flight.dest}) ${flight.retDepTime} → ${ORIGINS[flight.origin].short} (${flight.origin}) ${flight.retArrTime}
+              </div>
+              <div class="text-slate-500">${flight.isDirect ? '直飛航班' : `經 ${flight.transferHub} 轉機（中轉約 ${Math.floor(flight.retLayoverMin / 60)}小時${flight.retLayoverMin % 60}分）`}</div>
+            </div>
+          ` : ''}
         </div>
 
         <div class="space-y-2 text-sm">
@@ -2005,17 +2241,56 @@
         </div>
 
         <div class="border-t border-slate-200 pt-3 space-y-1.5 text-sm">
-          <div class="flex justify-between text-slate-600"><span>機票票面價（${state.pax} 位・${state.cabin === 'economy' ? '經濟艙' : '商務艙'}）</span><span>${formatTWD(baseFare)}</span></div>
+          <div class="flex justify-between text-slate-600"><span>${flight.isRoundTrip ? '來回' : '單程'}票面價（${state.pax} 位・${state.cabin === 'economy' ? '經濟艙' : '商務艙'}）</span><span>${formatTWD(baseFare)}</span></div>
           <div class="flex justify-between text-slate-600"><span>機場稅與燃油附加費</span><span>${formatTWD(taxes)}</span></div>
           <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-dashed border-slate-200">
-            <span>含稅總計</span><span class="text-aero-700 text-lg">${formatTWD(total)}</span>
+            <span>${flight.isRoundTrip ? '來回含稅總計' : '單程含稅總計'}</span><span class="text-aero-700 text-lg">${formatTWD(total)}</span>
           </div>
         </div>
       `;
 
+      const extLink = document.getElementById('modalExternalLink');
+      extLink.href = ch.bookingUrl;
+      document.getElementById('modalExternalBtnText').textContent = `前往 ${ch.provider} 訂購`;
+
       const modal = document.getElementById('bookingModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('bookingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleExternalLinkClick() {
+      const provider = state.activeBooking ? state.activeBooking.ch.provider : '訂購平台';
+      closeBookingModal();
+      showToast(`已在新分頁開啟「${provider}」購票頁面！`);
+    }
+
+    function copyItinerarySummary() {
+      if (!state.activeBooking) return;
+      const { flight, ch } = state.activeBooking;
+      const total = ch.price * state.pax;
+      const summary = [
+        `【台灣出發機票比價明細】`,
+        `航線：${ORIGINS[flight.origin].name}(${flight.origin}) ↔ ${DESTINATIONS[flight.dest].name}(${flight.dest})（${flight.isRoundTrip ? '來回' : '單程'}）`,
+        `去程：${flight.depDate} ${flight.flightNo} (${flight.depTime} → ${flight.arrTime})`,
+        flight.isRoundTrip ? `回程：${flight.retDate} ${flight.retFlightNo} (${flight.retDepTime} → ${flight.retArrTime})` : '',
+        `航空：${flight.airline.name}（${flight.isDirect ? '直飛' : `經${flight.transferHub}轉機`}）`,
+        `通路與總價：${ch.provider}｜${formatTWD(total)}（${state.pax}位含稅）`,
+        `購票連結：${ch.bookingUrl}`
+      ].filter(Boolean).join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = summary;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('已複製完整去回程機票與購票連結明細！');
     }
 
     function closeBookingModal() {
