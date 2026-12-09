@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>台灣出發機票估價與連假規劃</title>
-<meta name="claude:search" content="從台灣四座機場出發的航程規劃工具。夜空航線圖選目的地，依去程與回程出發時段推算抵達當地時間、在當地可用時數與需請假天數，並比較各航空直飛或轉機的參考估價。訂購按鈕直接帶日期、人數與航空公司開啟雄獅、易遊網、Trip.com、Expedia 搜尋結果。另有依預算找目的地與台灣連假請假攻略。">
+<meta name="claude:search" content="從台灣四座機場出發的航程規劃工具，涵蓋 179 個全球城市並可輸入機場代碼查詢名單外目的地。依去回程出發時段推算抵達時間、當地可用時數與請假天數，比較各航空直飛或轉機的參考估價、前後 3 天價格表與並排比較，訂購時帶日期與人數開啟雄獅、易遊網、Trip.com、Expedia。另有依預算探索與台灣連假請假攻略。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -102,6 +102,13 @@ button,select,input{font:inherit;color:inherit}
 .f{display:flex;flex-direction:column;gap:4px}
 .f label,.f .fl{font-size:12.5px;color:var(--mute);font-weight:500;white-space:nowrap}
 .f select,.f input{height:46px;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:0 11px;font-size:16px;width:100%}
+.combo{position:relative}.combo input{padding-right:34px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 fill=%27none%27 stroke=%27%235d6a80%27 stroke-width=%272.2%27%3E%3Ccircle cx=%277%27 cy=%277%27 r=%275%27/%3E%3Cpath d=%27m11 11 4 4%27/%3E%3C/svg%3E") no-repeat right 12px center}
+.clist{position:absolute;left:0;top:calc(100% + 6px);width:max(100%,340px);max-width:calc(100vw - 32px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 40px -20px rgba(13,30,80,.35);max-height:400px;overflow:auto;z-index:30;padding:6px}
+.copt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:none;border-radius:10px;text-align:left;cursor:pointer;min-height:46px;color:var(--ink)}
+.copt small{display:block;font-size:12px;color:var(--mute)}.copt .cen{font-size:12.5px;color:var(--mute)}
+.copt .ccode{font:600 13px Outfit,sans-serif;color:var(--mute);white-space:nowrap;display:flex;gap:6px;align-items:center}.copt .ccode i{font-style:normal;font-size:11px;font-weight:700;color:#0b7c6f;background:color-mix(in srgb,var(--low) 14%,transparent);padding:1px 6px;border-radius:5px}
+.copt.act,.copt:hover{background:var(--soft)}.copt:disabled{opacity:.45;cursor:default}
+.cgrp{font-size:12px;font-weight:700;color:var(--mute);padding:10px 10px 4px}.cempty{padding:14px;font-size:14px;color:var(--mute)}
 .f select:focus,.f input:focus{border-color:var(--band);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--band) 22%,transparent)}
 .rowx{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
@@ -121,7 +128,7 @@ button,select,input{font:inherit;color:inherit}
    </div>
    <div class="fgrid">
     <div class="f"><label for="origin">出發機場</label><select id="origin"></select></div>
-    <div class="f w2" id="destWrap"><label for="dest">目的地（去程抵達）</label><select id="dest"></select></div>
+    <div class="f w2" id="destWrap"><label for="destQ">目的地（可搜尋，179 個城市）</label><div class="combo"><input id="destQ" type="text" role="combobox" aria-expanded="false" aria-controls="destList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="輸入城市、國家或機場代碼"><div class="clist hidden" id="destList" role="listbox"></div></div></div>
     <div class="f hidden" id="dest2Wrap"><label for="dest2">回程出發城市</label><select id="dest2"></select></div>
     <div class="f"><label for="dep">去程日</label><input id="dep" type="date"></div>
     <div class="f" id="retWrap"><label for="ret">回程日 <span id="stayLbl" class="num" style="color:var(--band);font-weight:700"></span></label><input id="ret" type="date"></div>
@@ -171,6 +178,14 @@ button,select,input{font:inherit;color:inherit}
 @media(max-width:820px){.tl-head{grid-template-columns:repeat(2,minmax(0,1fr))}.legs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.ticks span:not(.k){display:none}}
 </style>
+ <section class="wrap sec hidden" id="customBox">
+  <div class="card panel">
+   <h2>名單外的目的地</h2>
+   <p style="color:var(--mute);font-size:14px;margin:6px 0 4px">這個機場代碼不在內建的 179 個城市中，因此沒有估價與時間軸。下方通路已帶入航線、日期與人數，可直接查詢即時票價與班次；若代碼有誤，平台會提示重新選擇。</p>
+   <div id="customList" style="max-width:560px"></div>
+  </div>
+ </section>
+ <div id="searchBody">
  <section class="wrap sec">
   <div class="ph"><div><h2 id="tlTitle">行程時間軸</h2><p id="tlSub">依所選時段、航程與當地時差推算；點下方任一航空方案可切換</p></div></div>
   <div class="card panel">
@@ -300,6 +315,7 @@ button,select,input{font:inherit;color:inherit}
    <div class="insight" id="yearInsight"></div>
   </div>
  </section>
+ </div>
 </main>
 
 <!-- ============ TAB 2 ============ -->
@@ -527,33 +543,188 @@ const ORIGINS = {
   RMQ: { name: '台中清泉崗', short: '台中', regional: true },
   KHH: { name: '高雄小港', short: '高雄', regional: true },
 };
-const REGIONS = ['東北亞', '東南亞・港澳', '歐洲', '北美', '紐澳・太平洋'];
+const REGIONS = ["日本", "韓國", "中國・港澳", "東南亞", "南亞・中東", "歐洲", "北美", "中南美", "紐澳・太平洋", "非洲"];
 // base：經濟艙來回、平季、提早 1–3 個月訂位之參考基準（新台幣）；min：典型直飛航程（分鐘）
 const DEST = {
-  TYO: { city: '東京', apt: '成田／羽田', cty: '日本', reg: 0, base: 13500, min: 195, sky: 'tyoa', gf: 'TYO', d: ['CI', 'BR', 'JX', 'IT', 'JL', 'NH', 'MM'], v: [['CX', '香港'], ['KE', '首爾']] },
-  OSA: { city: '大阪', apt: '關西', cty: '日本', reg: 0, base: 12200, min: 170, sky: 'osaa', gf: 'KIX', d: ['CI', 'BR', 'JX', 'IT', 'MM', 'CX'], v: [['OZ', '首爾']] },
-  CTS: { city: '札幌', apt: '新千歲', cty: '日本', reg: 0, base: 16500, min: 235, sky: 'cts', gf: 'CTS', d: ['CI', 'BR', 'JX', 'IT'], v: [['JL', '東京'], ['KE', '首爾']] },
-  OKA: { city: '沖繩', apt: '那霸', cty: '日本', reg: 0, base: 9200, min: 85, sky: 'oka', gf: 'OKA', d: ['CI', 'BR', 'IT', 'MM'], v: [] },
-  ICN: { city: '首爾', apt: '仁川', cty: '韓國', reg: 0, base: 10200, min: 150, sky: 'sela', gf: 'SEL', d: ['CI', 'BR', 'IT', 'KE', 'OZ'], v: [['CX', '香港']] },
-  HKG: { city: '香港', apt: '赤鱲角', cty: '香港', reg: 1, base: 7200, min: 110, sky: 'hkg', gf: 'HKG', d: ['CI', 'BR', 'JX', 'CX'], v: [] },
-  BKK: { city: '曼谷', apt: '蘇凡納布', cty: '泰國', reg: 1, base: 10200, min: 225, sky: 'bkkt', gf: 'BKK', d: ['CI', 'BR', 'JX', 'IT', 'TG'], v: [['CX', '香港'], ['VN', '胡志明市']] },
-  SIN: { city: '新加坡', apt: '樟宜', cty: '新加坡', reg: 1, base: 11800, min: 275, sky: 'sin', gf: 'SIN', d: ['CI', 'BR', 'JX', 'SQ', 'TR'], v: [['CX', '香港']] },
-  DAD: { city: '峴港', apt: '峴港', cty: '越南', reg: 1, base: 9200, min: 170, sky: 'dad', gf: 'DAD', d: ['CI', 'BR', 'JX', 'VN'], v: [['CX', '香港']] },
-  LHR: { city: '倫敦', apt: '希斯洛', cty: '英國', reg: 2, base: 36000, min: 860, sky: 'lond', gf: 'LON', d: ['CI', 'BR'], v: [['EK', '杜拜'], ['TK', '伊斯坦堡'], ['CX', '香港'], ['SQ', '新加坡'], ['KL', '阿姆斯特丹']] },
-  CDG: { city: '巴黎', apt: '戴高樂', cty: '法國', reg: 2, base: 36500, min: 840, sky: 'pari', gf: 'PAR', d: ['BR'], v: [['EK', '杜拜'], ['TK', '伊斯坦堡'], ['CX', '香港'], ['SQ', '新加坡'], ['KL', '阿姆斯特丹']] },
-  FRA: { city: '法蘭克福', apt: '法蘭克福', cty: '德國', reg: 2, base: 35000, min: 820, sky: 'fra', gf: 'FRA', d: ['CI'], v: [['EK', '杜拜'], ['TK', '伊斯坦堡'], ['CX', '香港'], ['SQ', '新加坡']] },
-  AMS: { city: '阿姆斯特丹', apt: '史基浦', cty: '荷蘭', reg: 2, base: 35500, min: 830, sky: 'ams', gf: 'AMS', d: ['CI', 'BR', 'KL'], v: [['EK', '杜拜'], ['TK', '伊斯坦堡'], ['CX', '香港']] },
-  VIE: { city: '維也納', apt: '維也納', cty: '奧地利', reg: 2, base: 34500, min: 800, sky: 'vie', gf: 'VIE', d: ['CI', 'BR'], v: [['EK', '杜拜'], ['TK', '伊斯坦堡'], ['KL', '阿姆斯特丹']] },
-  LAX: { city: '洛杉磯', apt: '洛杉磯', cty: '美國', reg: 3, base: 33000, min: 710, sky: 'lax', gf: 'LAX', d: ['CI', 'BR', 'JX'], v: [['JL', '東京'], ['KE', '首爾'], ['CX', '香港']] },
-  SFO: { city: '舊金山', apt: '舊金山', cty: '美國', reg: 3, base: 32500, min: 690, sky: 'sfo', gf: 'SFO', d: ['CI', 'BR', 'JX', 'UA'], v: [['JL', '東京'], ['KE', '首爾']] },
-  SEA: { city: '西雅圖', apt: '西雅圖', cty: '美國', reg: 3, base: 31500, min: 670, sky: 'sea', gf: 'SEA', d: ['CI', 'BR', 'JX', 'DL'], v: [['NH', '東京'], ['KE', '首爾']] },
-  JFK: { city: '紐約', apt: '甘迺迪', cty: '美國', reg: 3, base: 40000, min: 900, sky: 'nyca', gf: 'NYC', d: ['CI', 'BR'], v: [['JL', '東京'], ['KE', '首爾'], ['CX', '香港'], ['UA', '舊金山']] },
-  YVR: { city: '溫哥華', apt: '溫哥華', cty: '加拿大', reg: 3, base: 31000, min: 660, sky: 'yvr', gf: 'YVR', d: ['CI', 'BR'], v: [['JL', '東京'], ['KE', '首爾'], ['CX', '香港']] },
-  SYD: { city: '雪梨', apt: '金斯福德・史密斯', cty: '澳洲', reg: 4, base: 27000, min: 555, sky: 'syd', gf: 'SYD', d: ['CI'], v: [['CX', '香港'], ['SQ', '新加坡'], ['TR', '新加坡']] },
-  MEL: { city: '墨爾本', apt: '塔拉馬林', cty: '澳洲', reg: 4, base: 26500, min: 575, sky: 'mel', gf: 'MEL', d: ['CI'], v: [['CX', '香港'], ['SQ', '新加坡'], ['TR', '新加坡']] },
-  BNE: { city: '布里斯本', apt: '布里斯本', cty: '澳洲', reg: 4, base: 26000, min: 530, sky: 'bne', gf: 'BNE', d: ['CI', 'BR'], v: [['CX', '香港'], ['SQ', '新加坡']] },
-  AKL: { city: '奧克蘭', apt: '奧克蘭', cty: '紐西蘭', reg: 4, base: 31500, min: 660, sky: 'akl', gf: 'AKL', d: ['CI'], v: [['CX', '香港'], ['SQ', '新加坡']] },
-  GUM: { city: '關島', apt: '安東尼奧・黃', cty: '美屬關島', reg: 4, base: 17500, min: 225, sky: 'gum', gf: 'GUM', d: ['UA'], v: [['KE', '首爾']] },
+  TYO: { city: "東京", en: "Tokyo", apt: "成田／羽田", cty: '日本', grp: 0, reg: 0, base: 13500, min: 195, gf: 'TYO', d: ["CI", "BR", "JX", "IT", "JL", "NH", "MM"], v: [["CX", "香港"], ["KE", "首爾"]], hot: 1 },
+  OSA: { city: "大阪", en: "Osaka", apt: "關西", cty: '日本', grp: 0, reg: 0, base: 12200, min: 170, gf: 'OSA', d: ["CI", "BR", "JX", "IT", "MM", "CX"], v: [["OZ", "首爾"]], hot: 1 },
+  CTS: { city: "札幌", en: "Sapporo", apt: "新千歲", cty: '日本', grp: 0, reg: 0, base: 16500, min: 235, gf: 'SPK', d: ["CI", "BR", "JX", "IT"], v: [["JL", "東京"], ["KE", "首爾"]], hot: 1 },
+  OKA: { city: "沖繩（那霸）", en: "Okinawa", apt: "那霸", cty: '日本', grp: 0, reg: 0, base: 9200, min: 85, gf: 'OKA', d: ["CI", "BR", "IT", "MM"], v: [], hot: 1 },
+  NGO: { city: "名古屋", en: "Nagoya", apt: "NGO", cty: '日本', grp: 0, reg: 0, base: 11900, min: 175, gf: 'NGO', d: ["CI", "BR", "JX", "IT"], v: [["JL", "東京"], ["NH", "東京"]], hot: 1 },
+  FUK: { city: "福岡", en: "Fukuoka", apt: "FUK", cty: '日本', grp: 0, reg: 0, base: 10000, min: 135, gf: 'FUK', d: ["CI", "BR", "JX", "IT"], v: [["JL", "東京"], ["NH", "東京"]], hot: 1 },
+  SDJ: { city: "仙台", en: "Sendai", apt: "SDJ", cty: '日本', grp: 0, reg: 0, base: 13600, min: 215, gf: 'SDJ', d: ["CI", "BR", "IT"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  HKD: { city: "函館", en: "Hakodate", apt: "HKD", cty: '日本', grp: 0, reg: 0, base: 14400, min: 230, gf: 'HKD', d: ["CI", "IT"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  AKJ: { city: "旭川", en: "Asahikawa", apt: "AKJ", cty: '日本', grp: 0, reg: 0, base: 16500, min: 250, gf: 'AKJ', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  AOJ: { city: "青森", en: "Aomori", apt: "AOJ", cty: '日本', grp: 0, reg: 0, base: 15300, min: 225, gf: 'AOJ', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  AXT: { city: "秋田", en: "Akita", apt: "AXT", cty: '日本', grp: 0, reg: 0, base: 14900, min: 215, gf: 'AXT', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  HNA: { city: "花卷（岩手）", en: "Hanamaki", apt: "HNA", cty: '日本', grp: 0, reg: 0, base: 15000, min: 220, gf: 'HNA', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  FKS: { city: "福島", en: "Fukushima", apt: "FKS", cty: '日本', grp: 0, reg: 0, base: 14400, min: 205, gf: 'FKS', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  KIJ: { city: "新潟", en: "Niigata", apt: "KIJ", cty: '日本', grp: 0, reg: 0, base: 14200, min: 200, gf: 'KIJ', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  IBR: { city: "茨城", en: "Ibaraki", apt: "IBR", cty: '日本', grp: 0, reg: 0, base: 14100, min: 200, gf: 'IBR', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  KMQ: { city: "小松（金澤）", en: "Komatsu", apt: "KMQ", cty: '日本', grp: 0, reg: 0, base: 12100, min: 180, gf: 'KMQ', d: ["CI"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  TOY: { city: "富山", en: "Toyama", apt: "TOY", cty: '日本', grp: 0, reg: 0, base: 12300, min: 185, gf: 'TOY', d: ["CI"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  FSZ: { city: "靜岡", en: "Shizuoka", apt: "FSZ", cty: '日本', grp: 0, reg: 0, base: 12200, min: 185, gf: 'FSZ', d: ["CI"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  UKB: { city: "神戶", en: "Kobe", apt: "UKB", cty: '日本', grp: 0, reg: 0, base: 11400, min: 165, gf: 'UKB', d: ["JX"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  OKJ: { city: "岡山", en: "Okayama", apt: "OKJ", cty: '日本', grp: 0, reg: 0, base: 11100, min: 160, gf: 'OKJ', d: ["CI", "IT"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  HIJ: { city: "廣島", en: "Hiroshima", apt: "HIJ", cty: '日本', grp: 0, reg: 0, base: 10800, min: 150, gf: 'HIJ', d: ["CI"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  YGJ: { city: "米子", en: "Yonago", apt: "YGJ", cty: '日本', grp: 0, reg: 0, base: 12000, min: 160, gf: 'YGJ', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  TAK: { city: "高松", en: "Takamatsu", apt: "TAK", cty: '日本', grp: 0, reg: 0, base: 11000, min: 155, gf: 'TAK', d: ["CI", "JX", "IT"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  MYJ: { city: "松山（愛媛）", en: "Matsuyama", apt: "MYJ", cty: '日本', grp: 0, reg: 0, base: 11400, min: 145, gf: 'MYJ', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  KCZ: { city: "高知", en: "Kochi", apt: "KCZ", cty: '日本', grp: 0, reg: 0, base: 11600, min: 150, gf: 'KCZ', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  KKJ: { city: "北九州", en: "Kitakyushu", apt: "KKJ", cty: '日本', grp: 0, reg: 0, base: 11000, min: 140, gf: 'KKJ', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  HSG: { city: "佐賀", en: "Saga", apt: "HSG", cty: '日本', grp: 0, reg: 0, base: 10600, min: 130, gf: 'HSG', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  NGS: { city: "長崎", en: "Nagasaki", apt: "NGS", cty: '日本', grp: 0, reg: 0, base: 10400, min: 125, gf: 'NGS', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  KMJ: { city: "熊本", en: "Kumamoto", apt: "KMJ", cty: '日本', grp: 0, reg: 0, base: 9900, min: 130, gf: 'KMJ', d: ["CI", "JX"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  OIT: { city: "大分", en: "Oita", apt: "OIT", cty: '日本', grp: 0, reg: 0, base: 11100, min: 140, gf: 'OIT', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  KMI: { city: "宮崎", en: "Miyazaki", apt: "KMI", cty: '日本', grp: 0, reg: 0, base: 10600, min: 130, gf: 'KMI', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  KOJ: { city: "鹿兒島", en: "Kagoshima", apt: "KOJ", cty: '日本', grp: 0, reg: 0, base: 9600, min: 125, gf: 'KOJ', d: ["CI"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  SHI: { city: "宮古島", en: "Miyako", apt: "SHI", cty: '日本', grp: 0, reg: 0, base: 6800, min: 65, gf: 'SHI', d: ["JX"], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  ISG: { city: "石垣島", en: "Ishigaki", apt: "ISG", cty: '日本', grp: 0, reg: 0, base: 7100, min: 60, gf: 'ISG', d: [], v: [["JL", "東京"], ["NH", "東京"]], hot: 0 },
+  ICN: { city: "首爾", en: "Seoul", apt: "仁川", cty: '韓國', grp: 1, reg: 0, base: 10200, min: 150, gf: 'SEL', d: ["CI", "BR", "IT", "KE", "OZ"], v: [["CX", "香港"]], hot: 1 },
+  PUS: { city: "釜山", en: "Busan", apt: "PUS", cty: '韓國', grp: 1, reg: 0, base: 9200, min: 135, gf: 'PUS', d: ["CI", "BR", "IT"], v: [["KE", "首爾"], ["OZ", "首爾"]], hot: 1 },
+  CJU: { city: "濟州島", en: "Jeju", apt: "CJU", cty: '韓國', grp: 1, reg: 0, base: 8300, min: 115, gf: 'CJU', d: ["IT"], v: [["KE", "首爾"], ["OZ", "首爾"]], hot: 0 },
+  TAE: { city: "大邱", en: "Daegu", apt: "TAE", cty: '韓國', grp: 1, reg: 0, base: 10100, min: 140, gf: 'TAE', d: [], v: [["KE", "首爾"], ["OZ", "首爾"]], hot: 0 },
+  CJJ: { city: "清州", en: "Cheongju", apt: "CJJ", cty: '韓國', grp: 1, reg: 0, base: 10200, min: 145, gf: 'CJJ', d: [], v: [["KE", "首爾"], ["OZ", "首爾"]], hot: 0 },
+  MWX: { city: "務安（光州）", en: "Muan", apt: "MWX", cty: '韓國', grp: 1, reg: 0, base: 9400, min: 125, gf: 'MWX', d: [], v: [["KE", "首爾"], ["OZ", "首爾"]], hot: 0 },
+  HKG: { city: "香港", en: "Hong Kong", apt: "赤鱲角", cty: '香港', grp: 2, reg: 1, base: 7200, min: 110, gf: 'HKG', d: ["CI", "BR", "JX", "CX"], v: [], hot: 1 },
+  MFM: { city: "澳門", en: "Macau", apt: "MFM", cty: '澳門', grp: 2, reg: 1, base: 8000, min: 100, gf: 'MFM', d: ["BR", "NX"], v: [["CX", "香港"]], hot: 1 },
+  SHA: { city: "上海", en: "Shanghai", apt: "PVG", cty: '中國大陸', grp: 2, reg: 1, base: 7400, min: 85, gf: 'SHA', d: ["CI", "BR", "MU"], v: [["CX", "香港"]], hot: 1 },
+  BJS: { city: "北京", en: "Beijing", apt: "PEK", cty: '中國大陸', grp: 2, reg: 0, base: 10900, min: 165, gf: 'BJS', d: ["CI", "BR", "CA"], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  CAN: { city: "廣州", en: "Guangzhou", apt: "CAN", cty: '中國大陸', grp: 2, reg: 1, base: 7900, min: 100, gf: 'CAN', d: ["CI", "BR", "CZ"], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  SZX: { city: "深圳", en: "Shenzhen", apt: "SZX", cty: '中國大陸', grp: 2, reg: 1, base: 7900, min: 95, gf: 'SZX', d: ["CI", "CZ"], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  XMN: { city: "廈門", en: "Xiamen", apt: "XMN", cty: '中國大陸', grp: 2, reg: 1, base: 6300, min: 60, gf: 'XMN', d: ["CI", "BR", "MF"], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  FOC: { city: "福州", en: "Fuzhou", apt: "FOC", cty: '中國大陸', grp: 2, reg: 1, base: 5800, min: 50, gf: 'FOC', d: ["MF"], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  HGH: { city: "杭州", en: "Hangzhou", apt: "HGH", cty: '中國大陸', grp: 2, reg: 1, base: 7100, min: 80, gf: 'HGH', d: ["CI", "BR"], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  NKG: { city: "南京", en: "Nanjing", apt: "NKG", cty: '中國大陸', grp: 2, reg: 1, base: 7700, min: 95, gf: 'NKG', d: ["CI", "MU"], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  CTU: { city: "成都", en: "Chengdu", apt: "TFU", cty: '中國大陸', grp: 2, reg: 1, base: 11100, min: 170, gf: 'CTU', d: ["CI", "CA"], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  CKG: { city: "重慶", en: "Chongqing", apt: "CKG", cty: '中國大陸', grp: 2, reg: 1, base: 10300, min: 150, gf: 'CKG', d: ["CI"], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  WUH: { city: "武漢", en: "Wuhan", apt: "WUH", cty: '中國大陸', grp: 2, reg: 1, base: 8300, min: 105, gf: 'WUH', d: ["CI"], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  XIY: { city: "西安", en: "Xi'an", apt: "XIY", cty: '中國大陸', grp: 2, reg: 0, base: 11300, min: 155, gf: 'XIY', d: [], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  TAO: { city: "青島", en: "Qingdao", apt: "TAO", cty: '中國大陸', grp: 2, reg: 0, base: 10100, min: 130, gf: 'TAO', d: [], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  TSN: { city: "天津", en: "Tianjin", apt: "TSN", cty: '中國大陸', grp: 2, reg: 0, base: 11300, min: 155, gf: 'TSN', d: [], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  KMG: { city: "昆明", en: "Kunming", apt: "KMG", cty: '中國大陸', grp: 2, reg: 1, base: 12200, min: 175, gf: 'KMG', d: [], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  CSX: { city: "長沙", en: "Changsha", apt: "CSX", cty: '中國大陸', grp: 2, reg: 1, base: 8700, min: 100, gf: 'CSX', d: [], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  DLC: { city: "大連", en: "Dalian", apt: "DLC", cty: '中國大陸', grp: 2, reg: 0, base: 11100, min: 150, gf: 'DLC', d: [], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  HRB: { city: "哈爾濱", en: "Harbin", apt: "HRB", cty: '中國大陸', grp: 2, reg: 0, base: 13900, min: 210, gf: 'HRB', d: [], v: [["CX", "香港"], ["MU", "上海"]], hot: 0 },
+  BKK: { city: "曼谷", en: "Bangkok", apt: "蘇凡納布", cty: '泰國', grp: 3, reg: 1, base: 10200, min: 225, gf: 'BKK', d: ["CI", "BR", "JX", "IT", "TG"], v: [["CX", "香港"], ["VN", "胡志明市"]], hot: 1 },
+  CNX: { city: "清邁", en: "Chiang Mai", apt: "CNX", cty: '泰國', grp: 3, reg: 1, base: 11100, min: 215, gf: 'CNX', d: ["JX"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 1 },
+  HKT: { city: "普吉島", en: "Phuket", apt: "HKT", cty: '泰國', grp: 3, reg: 1, base: 14100, min: 270, gf: 'HKT', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 1 },
+  KBV: { city: "喀比", en: "Krabi", apt: "KBV", cty: '泰國', grp: 3, reg: 1, base: 13900, min: 265, gf: 'KBV', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  HDY: { city: "合艾", en: "Hat Yai", apt: "HDY", cty: '泰國', grp: 3, reg: 1, base: 13900, min: 260, gf: 'HDY', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  USM: { city: "蘇美島", en: "Koh Samui", apt: "USM", cty: '泰國', grp: 3, reg: 1, base: 13300, min: 250, gf: 'USM', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  SIN: { city: "新加坡", en: "Singapore", apt: "樟宜", cty: '新加坡', grp: 3, reg: 1, base: 11800, min: 275, gf: 'SIN', d: ["CI", "BR", "JX", "SQ", "TR"], v: [["CX", "香港"]], hot: 1 },
+  KUL: { city: "吉隆坡", en: "Kuala Lumpur", apt: "KUL", cty: '馬來西亞', grp: 3, reg: 1, base: 13500, min: 280, gf: 'KUL', d: ["CI", "BR", "MH", "JX"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 1 },
+  PEN: { city: "檳城", en: "Penang", apt: "PEN", cty: '馬來西亞', grp: 3, reg: 1, base: 13200, min: 270, gf: 'PEN', d: ["CI"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  BKI: { city: "亞庇（沙巴）", en: "Kota Kinabalu", apt: "BKI", cty: '馬來西亞', grp: 3, reg: 1, base: 11400, min: 200, gf: 'BKI', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  LGK: { city: "蘭卡威", en: "Langkawi", apt: "LGK", cty: '馬來西亞', grp: 3, reg: 1, base: 14200, min: 270, gf: 'LGK', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  JHB: { city: "新山", en: "Johor Bahru", apt: "JHB", cty: '馬來西亞', grp: 3, reg: 1, base: 14500, min: 280, gf: 'JHB', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  SGN: { city: "胡志明市", en: "Ho Chi Minh City", apt: "SGN", cty: '越南', grp: 3, reg: 1, base: 10600, min: 200, gf: 'SGN', d: ["CI", "BR", "VN", "VJ", "JX"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 1 },
+  HAN: { city: "河內", en: "Hanoi", apt: "HAN", cty: '越南', grp: 3, reg: 1, base: 9000, min: 160, gf: 'HAN', d: ["CI", "BR", "VN", "VJ", "JX"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 1 },
+  DAD: { city: "峴港", en: "Da Nang", apt: "峴港", cty: '越南', grp: 3, reg: 1, base: 9200, min: 170, gf: 'DAD', d: ["CI", "BR", "JX", "VN"], v: [["CX", "香港"]], hot: 1 },
+  CXR: { city: "芽莊", en: "Nha Trang", apt: "CXR", cty: '越南', grp: 3, reg: 1, base: 10600, min: 180, gf: 'CXR', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  PQC: { city: "富國島", en: "Phu Quoc", apt: "PQC", cty: '越南', grp: 3, reg: 1, base: 11300, min: 220, gf: 'PQC', d: ["JX"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  HPH: { city: "海防", en: "Hai Phong", apt: "HPH", cty: '越南', grp: 3, reg: 1, base: 9500, min: 155, gf: 'HPH', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  MNL: { city: "馬尼拉", en: "Manila", apt: "MNL", cty: '菲律賓', grp: 3, reg: 1, base: 7700, min: 125, gf: 'MNL', d: ["CI", "BR", "PR", "5J", "JX"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 1 },
+  CEB: { city: "宿霧", en: "Cebu", apt: "CEB", cty: '菲律賓', grp: 3, reg: 1, base: 9100, min: 160, gf: 'CEB', d: ["JX"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 1 },
+  CRK: { city: "克拉克", en: "Clark", apt: "CRK", cty: '菲律賓', grp: 3, reg: 1, base: 7500, min: 120, gf: 'CRK', d: ["JX"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  MPH: { city: "長灘島（卡提克蘭）", en: "Boracay", apt: "MPH", cty: '菲律賓', grp: 3, reg: 1, base: 9200, min: 145, gf: 'MPH', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  PPS: { city: "巴拉望", en: "Palawan", apt: "PPS", cty: '菲律賓', grp: 3, reg: 1, base: 10000, min: 165, gf: 'PPS', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  DVO: { city: "達沃", en: "Davao", apt: "DVO", cty: '菲律賓', grp: 3, reg: 1, base: 11000, min: 190, gf: 'DVO', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  DPS: { city: "峇里島", en: "Bali", apt: "DPS", cty: '印尼', grp: 3, reg: 1, base: 15100, min: 325, gf: 'DPS', d: ["CI"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 1 },
+  CGK: { city: "雅加達", en: "Jakarta", apt: "CGK", cty: '印尼', grp: 3, reg: 1, base: 15100, min: 325, gf: 'JKT', d: ["CI", "BR", "JX"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  SUB: { city: "泗水", en: "Surabaya", apt: "SUB", cty: '印尼', grp: 3, reg: 1, base: 16100, min: 315, gf: 'SUB', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  JOG: { city: "日惹", en: "Yogyakarta", apt: "YIA", cty: '印尼', grp: 3, reg: 1, base: 16500, min: 330, gf: 'JOG', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  LOP: { city: "龍目島", en: "Lombok", apt: "LOP", cty: '印尼', grp: 3, reg: 1, base: 16300, min: 325, gf: 'LOP', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  PNH: { city: "金邊", en: "Phnom Penh", apt: "KTI", cty: '柬埔寨', grp: 3, reg: 1, base: 11700, min: 210, gf: 'PNH', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  REP: { city: "暹粒（吳哥窟）", en: "Siem Reap", apt: "SAI", cty: '柬埔寨', grp: 3, reg: 1, base: 11600, min: 205, gf: 'REP', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  RGN: { city: "仰光", en: "Yangon", apt: "RGN", cty: '緬甸', grp: 3, reg: 1, base: 13100, min: 245, gf: 'RGN', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  VTE: { city: "永珍", en: "Vientiane", apt: "VTE", cty: '寮國', grp: 3, reg: 1, base: 11100, min: 195, gf: 'VTE', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  BWN: { city: "斯里巴加灣", en: "Bandar Seri Begawan", apt: "BWN", cty: '汶萊', grp: 3, reg: 1, base: 11900, min: 215, gf: 'BWN', d: [], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 0 },
+  ULN: { city: "烏蘭巴托", en: "Ulaanbaatar", apt: "UBN", cty: '蒙古', grp: 4, reg: 0, base: 14900, min: 250, gf: 'ULN', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 0 },
+  MLE: { city: "馬爾地夫", en: "Maldives", apt: "MLE", cty: '馬爾地夫', grp: 4, reg: 1, base: 25900, min: 460, gf: 'MLE', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 1 },
+  DEL: { city: "德里", en: "Delhi", apt: "DEL", cty: '印度', grp: 4, reg: 1, base: 20100, min: 365, gf: 'DEL', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 0 },
+  BOM: { city: "孟買", en: "Mumbai", apt: "BOM", cty: '印度', grp: 4, reg: 1, base: 24400, min: 415, gf: 'BOM', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 0 },
+  BLR: { city: "班加羅爾", en: "Bengaluru", apt: "BLR", cty: '印度', grp: 4, reg: 1, base: 21400, min: 395, gf: 'BLR', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 0 },
+  MAA: { city: "清奈", en: "Chennai", apt: "MAA", cty: '印度', grp: 4, reg: 1, base: 20600, min: 375, gf: 'MAA', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 0 },
+  CCU: { city: "加爾各答", en: "Kolkata", apt: "CCU", cty: '印度', grp: 4, reg: 1, base: 16600, min: 290, gf: 'CCU', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 0 },
+  KTM: { city: "加德滿都", en: "Kathmandu", apt: "KTM", cty: '尼泊爾', grp: 4, reg: 1, base: 17400, min: 305, gf: 'KTM', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 0 },
+  CMB: { city: "可倫坡", en: "Colombo", apt: "CMB", cty: '斯里蘭卡', grp: 4, reg: 1, base: 21600, min: 400, gf: 'CMB', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 0 },
+  DAC: { city: "達卡", en: "Dhaka", apt: "DAC", cty: '孟加拉', grp: 4, reg: 1, base: 15900, min: 270, gf: 'DAC', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 0 },
+  DXB: { city: "杜拜", en: "Dubai", apt: "DXB", cty: '阿聯', grp: 4, reg: 1, base: 26200, min: 530, gf: 'DXB', d: ["EK"], v: [["SQ", "新加坡"], ["CX", "香港"], ["TK", "伊斯坦堡"]], hot: 1 },
+  AUH: { city: "阿布達比", en: "Abu Dhabi", apt: "AUH", cty: '阿聯', grp: 4, reg: 1, base: 28500, min: 540, gf: 'AUH', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 0 },
+  DOH: { city: "杜哈", en: "Doha", apt: "DOH", cty: '卡達', grp: 4, reg: 1, base: 29200, min: 560, gf: 'DOH', d: [], v: [["SQ", "新加坡"], ["CX", "香港"], ["EK", "杜拜"], ["TK", "伊斯坦堡"]], hot: 0 },
+  IST: { city: "伊斯坦堡", en: "Istanbul", apt: "IST", cty: '土耳其', grp: 5, reg: 2, base: 32100, min: 670, gf: 'IST', d: ["TK"], v: [["EK", "杜拜"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 1 },
+  LHR: { city: "倫敦", en: "London", apt: "希斯洛", cty: '英國', grp: 5, reg: 2, base: 36000, min: 860, gf: 'LON', d: ["CI", "BR"], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["SQ", "新加坡"], ["KL", "阿姆斯特丹"]], hot: 1 },
+  CDG: { city: "巴黎", en: "Paris", apt: "戴高樂", cty: '法國', grp: 5, reg: 2, base: 36500, min: 840, gf: 'PAR', d: ["BR"], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["SQ", "新加坡"], ["KL", "阿姆斯特丹"]], hot: 1 },
+  FRA: { city: "法蘭克福", en: "Frankfurt", apt: "法蘭克福", cty: '德國', grp: 5, reg: 2, base: 35000, min: 820, gf: 'FRA', d: ["CI"], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["SQ", "新加坡"]], hot: 1 },
+  AMS: { city: "阿姆斯特丹", en: "Amsterdam", apt: "史基浦", cty: '荷蘭', grp: 5, reg: 2, base: 35500, min: 830, gf: 'AMS', d: ["CI", "BR", "KL"], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"]], hot: 1 },
+  VIE: { city: "維也納", en: "Vienna", apt: "維也納", cty: '奧地利', grp: 5, reg: 2, base: 34500, min: 800, gf: 'VIE', d: ["CI", "BR"], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["KL", "阿姆斯特丹"]], hot: 1 },
+  MUC: { city: "慕尼黑", en: "Munich", apt: "MUC", cty: '德國', grp: 5, reg: 2, base: 36900, min: 735, gf: 'MUC', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 1 },
+  BER: { city: "柏林", en: "Berlin", apt: "BER", cty: '德國', grp: 5, reg: 2, base: 36100, min: 710, gf: 'BER', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  PRG: { city: "布拉格", en: "Prague", apt: "PRG", cty: '捷克', grp: 5, reg: 2, base: 33600, min: 720, gf: 'PRG', d: ["CI"], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 1 },
+  ROM: { city: "羅馬", en: "Rome", apt: "FCO", cty: '義大利', grp: 5, reg: 2, base: 35000, min: 765, gf: 'ROM', d: ["CI"], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 1 },
+  MIL: { city: "米蘭", en: "Milan", apt: "MXP", cty: '義大利', grp: 5, reg: 2, base: 35100, min: 765, gf: 'MIL', d: ["BR"], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  VCE: { city: "威尼斯", en: "Venice", apt: "VCE", cty: '義大利', grp: 5, reg: 2, base: 37300, min: 745, gf: 'VCE', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  ZRH: { city: "蘇黎世", en: "Zurich", apt: "ZRH", cty: '瑞士', grp: 5, reg: 2, base: 37600, min: 755, gf: 'ZRH', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 1 },
+  GVA: { city: "日內瓦", en: "Geneva", apt: "GVA", cty: '瑞士', grp: 5, reg: 2, base: 38200, min: 775, gf: 'GVA', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  MAD: { city: "馬德里", en: "Madrid", apt: "MAD", cty: '西班牙', grp: 5, reg: 2, base: 40900, min: 850, gf: 'MAD', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  BCN: { city: "巴塞隆納", en: "Barcelona", apt: "BCN", cty: '西班牙', grp: 5, reg: 2, base: 39800, min: 820, gf: 'BCN', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 1 },
+  LIS: { city: "里斯本", en: "Lisbon", apt: "LIS", cty: '葡萄牙', grp: 5, reg: 2, base: 42200, min: 885, gf: 'LIS', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  ATH: { city: "雅典", en: "Athens", apt: "ATH", cty: '希臘', grp: 5, reg: 2, base: 36000, min: 710, gf: 'ATH', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  CPH: { city: "哥本哈根", en: "Copenhagen", apt: "CPH", cty: '丹麥', grp: 5, reg: 2, base: 35700, min: 700, gf: 'CPH', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  HEL: { city: "赫爾辛基", en: "Helsinki", apt: "HEL", cty: '芬蘭', grp: 5, reg: 2, base: 33400, min: 635, gf: 'HEL', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  STO: { city: "斯德哥爾摩", en: "Stockholm", apt: "ARN", cty: '瑞典', grp: 5, reg: 2, base: 34500, min: 665, gf: 'STO', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  OSL: { city: "奧斯陸", en: "Oslo", apt: "OSL", cty: '挪威', grp: 5, reg: 2, base: 35300, min: 690, gf: 'OSL', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  BRU: { city: "布魯塞爾", en: "Brussels", apt: "BRU", cty: '比利時', grp: 5, reg: 2, base: 37700, min: 760, gf: 'BRU', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  BUD: { city: "布達佩斯", en: "Budapest", apt: "BUD", cty: '匈牙利', grp: 5, reg: 2, base: 35800, min: 705, gf: 'BUD', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  WAW: { city: "華沙", en: "Warsaw", apt: "WAW", cty: '波蘭', grp: 5, reg: 2, base: 34900, min: 680, gf: 'WAW', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  DUB: { city: "都柏林", en: "Dublin", apt: "DUB", cty: '愛爾蘭', grp: 5, reg: 2, base: 38700, min: 785, gf: 'DUB', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  EDI: { city: "愛丁堡", en: "Edinburgh", apt: "EDI", cty: '英國', grp: 5, reg: 2, base: 37800, min: 765, gf: 'EDI', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  MAN: { city: "曼徹斯特", en: "Manchester", apt: "MAN", cty: '英國', grp: 5, reg: 2, base: 38200, min: 775, gf: 'MAN', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  NCE: { city: "尼斯", en: "Nice", apt: "NCE", cty: '法國', grp: 5, reg: 2, base: 38500, min: 780, gf: 'NCE', d: [], v: [["EK", "杜拜"], ["TK", "伊斯坦堡"], ["CX", "香港"], ["KL", "阿姆斯特丹"], ["QR", "杜哈"]], hot: 0 },
+  LAX: { city: "洛杉磯", en: "Los Angeles", apt: "洛杉磯", cty: '美國', grp: 6, reg: 3, base: 33000, min: 710, gf: 'LAX', d: ["CI", "BR", "JX"], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"]], hot: 1 },
+  SFO: { city: "舊金山", en: "San Francisco", apt: "舊金山", cty: '美國', grp: 6, reg: 3, base: 32500, min: 690, gf: 'SFO', d: ["CI", "BR", "JX", "UA"], v: [["JL", "東京"], ["KE", "首爾"]], hot: 1 },
+  SEA: { city: "西雅圖", en: "Seattle", apt: "西雅圖", cty: '美國', grp: 6, reg: 3, base: 31500, min: 670, gf: 'SEA', d: ["CI", "BR", "JX", "DL"], v: [["NH", "東京"], ["KE", "首爾"]], hot: 1 },
+  JFK: { city: "紐約", en: "New York", apt: "甘迺迪", cty: '美國', grp: 6, reg: 3, base: 40000, min: 900, gf: 'NYC', d: ["CI", "BR"], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 1 },
+  YVR: { city: "溫哥華", en: "Vancouver", apt: "溫哥華", cty: '加拿大', grp: 6, reg: 3, base: 31000, min: 660, gf: 'YVR', d: ["CI", "BR"], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"]], hot: 1 },
+  ONT: { city: "安大略（洛杉磯東）", en: "Ontario CA", apt: "ONT", cty: '美國', grp: 6, reg: 3, base: 35300, min: 865, gf: 'ONT', d: ["CI", "JX"], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 1 },
+  PHX: { city: "鳳凰城", en: "Phoenix", apt: "PHX", cty: '美國', grp: 6, reg: 3, base: 36300, min: 900, gf: 'PHX', d: ["CI", "JX"], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 1 },
+  HOU: { city: "休士頓", en: "Houston", apt: "IAH", cty: '美國', grp: 6, reg: 3, base: 39300, min: 1000, gf: 'HOU', d: ["BR"], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 0 },
+  CHI: { city: "芝加哥", en: "Chicago", apt: "ORD", cty: '美國', grp: 6, reg: 3, base: 37600, min: 945, gf: 'CHI', d: ["BR"], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 0 },
+  DFW: { city: "達拉斯", en: "Dallas", apt: "DFW", cty: '美國', grp: 6, reg: 3, base: 38500, min: 975, gf: 'DFW', d: ["BR"], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 0 },
+  HNL: { city: "夏威夷（檀香山）", en: "Honolulu", apt: "HNL", cty: '美國', grp: 6, reg: 3, base: 28900, min: 650, gf: 'HNL', d: ["CI"], v: [["JL", "東京"], ["NH", "東京"], ["KE", "首爾"]], hot: 1 },
+  YYZ: { city: "多倫多", en: "Toronto", apt: "YYZ", cty: '加拿大', grp: 6, reg: 3, base: 37800, min: 950, gf: 'YTO', d: ["BR"], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 0 },
+  BOS: { city: "波士頓", en: "Boston", apt: "BOS", cty: '美國', grp: 6, reg: 3, base: 41600, min: 975, gf: 'BOS', d: [], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 0 },
+  WAS: { city: "華盛頓", en: "Washington DC", apt: "IAD", cty: '美國', grp: 6, reg: 3, base: 42200, min: 990, gf: 'WAS', d: [], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 0 },
+  LAS: { city: "拉斯維加斯", en: "Las Vegas", apt: "LAS", cty: '美國', grp: 6, reg: 3, base: 38200, min: 870, gf: 'LAS', d: [], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 0 },
+  ATL: { city: "亞特蘭大", en: "Atlanta", apt: "ATL", cty: '美國', grp: 6, reg: 3, base: 42900, min: 1015, gf: 'ATL', d: [], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 0 },
+  MIA: { city: "邁阿密", en: "Miami", apt: "MIA", cty: '美國', grp: 6, reg: 3, base: 45300, min: 1090, gf: 'MIA', d: [], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 0 },
+  YYC: { city: "卡加利", en: "Calgary", apt: "YYC", cty: '加拿大', grp: 6, reg: 3, base: 35700, min: 790, gf: 'YYC', d: [], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 0 },
+  YUL: { city: "蒙特婁", en: "Montreal", apt: "YUL", cty: '加拿大', grp: 6, reg: 3, base: 40700, min: 945, gf: 'YMQ', d: [], v: [["JL", "東京"], ["KE", "首爾"], ["CX", "香港"], ["UA", "舊金山"]], hot: 0 },
+  MEX: { city: "墨西哥城", en: "Mexico City", apt: "MEX", cty: '墨西哥', grp: 7, reg: 3, base: 59900, min: 1050, gf: 'MEX', d: [], v: [["UA", "休士頓"], ["DL", "西雅圖"], ["EK", "杜拜"]], hot: 0 },
+  CUN: { city: "坎昆", en: "Cancun", apt: "CUN", cty: '墨西哥', grp: 7, reg: 3, base: 62000, min: 1100, gf: 'CUN', d: [], v: [["UA", "休士頓"], ["DL", "西雅圖"], ["EK", "杜拜"]], hot: 0 },
+  SAO: { city: "聖保羅", en: "Sao Paulo", apt: "GRU", cty: '巴西', grp: 7, reg: 3, base: 77600, min: 1455, gf: 'SAO', d: [], v: [["UA", "休士頓"], ["DL", "西雅圖"], ["EK", "杜拜"]], hot: 0 },
+  BUE: { city: "布宜諾斯艾利斯", en: "Buenos Aires", apt: "EZE", cty: '阿根廷', grp: 7, reg: 3, base: 78100, min: 1470, gf: 'BUE', d: [], v: [["UA", "休士頓"], ["DL", "西雅圖"], ["EK", "杜拜"]], hot: 0 },
+  LIM: { city: "利馬", en: "Lima", apt: "LIM", cty: '秘魯', grp: 7, reg: 3, base: 73700, min: 1370, gf: 'LIM', d: [], v: [["UA", "休士頓"], ["DL", "西雅圖"], ["EK", "杜拜"]], hot: 0 },
+  BOG: { city: "波哥大", en: "Bogota", apt: "BOG", cty: '哥倫比亞', grp: 7, reg: 3, base: 69500, min: 1270, gf: 'BOG', d: [], v: [["UA", "休士頓"], ["DL", "西雅圖"], ["EK", "杜拜"]], hot: 0 },
+  SYD: { city: "雪梨", en: "Sydney", apt: "金斯福德・史密斯", cty: '澳洲', grp: 8, reg: 4, base: 27000, min: 555, gf: 'SYD', d: ["CI"], v: [["CX", "香港"], ["SQ", "新加坡"], ["TR", "新加坡"]], hot: 1 },
+  MEL: { city: "墨爾本", en: "Melbourne", apt: "塔拉馬林", cty: '澳洲', grp: 8, reg: 4, base: 26500, min: 575, gf: 'MEL', d: ["CI"], v: [["CX", "香港"], ["SQ", "新加坡"], ["TR", "新加坡"]], hot: 1 },
+  BNE: { city: "布里斯本", en: "Brisbane", apt: "布里斯本", cty: '澳洲', grp: 8, reg: 4, base: 26000, min: 530, gf: 'BNE', d: ["CI", "BR"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 1 },
+  PER: { city: "伯斯", en: "Perth", apt: "PER", cty: '澳洲', grp: 8, reg: 4, base: 29300, min: 515, gf: 'PER', d: [], v: [["CX", "香港"], ["SQ", "新加坡"], ["QF", "雪梨"]], hot: 1 },
+  ADL: { city: "阿得雷德", en: "Adelaide", apt: "ADL", cty: '澳洲', grp: 8, reg: 4, base: 30700, min: 560, gf: 'ADL', d: [], v: [["CX", "香港"], ["SQ", "新加坡"], ["QF", "雪梨"]], hot: 0 },
+  OOL: { city: "黃金海岸", en: "Gold Coast", apt: "OOL", cty: '澳洲', grp: 8, reg: 4, base: 30600, min: 555, gf: 'OOL', d: [], v: [["CX", "香港"], ["SQ", "新加坡"], ["QF", "雪梨"]], hot: 0 },
+  CNS: { city: "凱恩斯", en: "Cairns", apt: "CNS", cty: '澳洲', grp: 8, reg: 4, base: 26600, min: 440, gf: 'CNS', d: [], v: [["CX", "香港"], ["SQ", "新加坡"], ["QF", "雪梨"]], hot: 0 },
+  AKL: { city: "奧克蘭", en: "Auckland", apt: "奧克蘭", cty: '紐西蘭', grp: 8, reg: 4, base: 31500, min: 660, gf: 'AKL', d: ["CI"], v: [["CX", "香港"], ["SQ", "新加坡"]], hot: 1 },
+  CHC: { city: "基督城", en: "Christchurch", apt: "CHC", cty: '紐西蘭', grp: 8, reg: 4, base: 36900, min: 735, gf: 'CHC', d: [], v: [["CX", "香港"], ["SQ", "新加坡"], ["QF", "雪梨"]], hot: 0 },
+  ZQN: { city: "皇后鎮", en: "Queenstown", apt: "ZQN", cty: '紐西蘭', grp: 8, reg: 4, base: 36700, min: 730, gf: 'ZQN', d: [], v: [["CX", "香港"], ["SQ", "新加坡"], ["QF", "雪梨"]], hot: 0 },
+  GUM: { city: "關島", en: "Guam", apt: "安東尼奧・黃", cty: '美屬關島', grp: 8, reg: 4, base: 17500, min: 225, gf: 'GUM', d: ["UA"], v: [["KE", "首爾"]], hot: 1 },
+  SPN: { city: "塞班島", en: "Saipan", apt: "SPN", cty: '北馬里亞納', grp: 8, reg: 4, base: 15500, min: 245, gf: 'SPN', d: [], v: [["CX", "香港"], ["SQ", "新加坡"], ["QF", "雪梨"]], hot: 0 },
+  ROR: { city: "帛琉", en: "Palau", apt: "ROR", cty: '帛琉', grp: 8, reg: 4, base: 13200, min: 220, gf: 'ROR', d: ["CI"], v: [["CX", "香港"], ["SQ", "新加坡"], ["QF", "雪梨"]], hot: 0 },
+  NAN: { city: "斐濟（楠迪）", en: "Fiji", apt: "NAN", cty: '斐濟', grp: 8, reg: 4, base: 32900, min: 620, gf: 'NAN', d: [], v: [["CX", "香港"], ["SQ", "新加坡"], ["QF", "雪梨"]], hot: 0 },
+  JNB: { city: "約翰尼斯堡", en: "Johannesburg", apt: "JNB", cty: '南非', grp: 9, reg: 2, base: 51400, min: 905, gf: 'JNB', d: [], v: [["EK", "杜拜"], ["QR", "杜哈"], ["TK", "伊斯坦堡"]], hot: 0 },
+  CPT: { city: "開普敦", en: "Cape Town", apt: "CPT", cty: '南非', grp: 9, reg: 2, base: 55000, min: 990, gf: 'CPT', d: [], v: [["EK", "杜拜"], ["QR", "杜哈"], ["TK", "伊斯坦堡"]], hot: 0 },
+  CAI: { city: "開羅", en: "Cairo", apt: "CAI", cty: '埃及', grp: 9, reg: 2, base: 42300, min: 690, gf: 'CAI', d: [], v: [["EK", "杜拜"], ["QR", "杜哈"], ["TK", "伊斯坦堡"]], hot: 0 },
+  NBO: { city: "奈洛比", en: "Nairobi", apt: "NBO", cty: '肯亞', grp: 9, reg: 2, base: 45100, min: 755, gf: 'NBO', d: [], v: [["EK", "杜拜"], ["QR", "杜哈"], ["TK", "伊斯坦堡"]], hot: 0 },
 };
 
 const GEO = {
@@ -561,26 +732,181 @@ const GEO = {
   OSA: { lat: 34.4, lon: 135.2, tz: 9, dst: '', ez: 'KIX', li: 'OSA', cc: 'JP' },
   CTS: { lat: 42.8, lon: 141.7, tz: 9, dst: '', ez: 'CTS', li: 'SPK', cc: 'JP' },
   OKA: { lat: 26.2, lon: 127.6, tz: 9, dst: '', ez: 'OKA', li: 'OKA', cc: 'JP' },
+  NGO: { lat: 34.9, lon: 136.8, tz: 9, dst: '', ez: 'NGO', li: 'NGO', cc: 'JP' },
+  FUK: { lat: 33.6, lon: 130.4, tz: 9, dst: '', ez: 'FUK', li: 'FUK', cc: 'JP' },
+  SDJ: { lat: 38.1, lon: 140.9, tz: 9, dst: '', ez: 'SDJ', li: 'SDJ', cc: 'JP' },
+  HKD: { lat: 41.8, lon: 140.8, tz: 9, dst: '', ez: 'HKD', li: 'HKD', cc: 'JP' },
+  AKJ: { lat: 43.7, lon: 142.4, tz: 9, dst: '', ez: 'AKJ', li: 'AKJ', cc: 'JP' },
+  AOJ: { lat: 40.7, lon: 140.7, tz: 9, dst: '', ez: 'AOJ', li: 'AOJ', cc: 'JP' },
+  AXT: { lat: 39.6, lon: 140.2, tz: 9, dst: '', ez: 'AXT', li: 'AXT', cc: 'JP' },
+  HNA: { lat: 39.4, lon: 141.1, tz: 9, dst: '', ez: 'HNA', li: 'HNA', cc: 'JP' },
+  FKS: { lat: 37.2, lon: 140.4, tz: 9, dst: '', ez: 'FKS', li: 'FKS', cc: 'JP' },
+  KIJ: { lat: 37.9, lon: 139.1, tz: 9, dst: '', ez: 'KIJ', li: 'KIJ', cc: 'JP' },
+  IBR: { lat: 36.2, lon: 140.4, tz: 9, dst: '', ez: 'IBR', li: 'IBR', cc: 'JP' },
+  KMQ: { lat: 36.4, lon: 136.4, tz: 9, dst: '', ez: 'KMQ', li: 'KMQ', cc: 'JP' },
+  TOY: { lat: 36.6, lon: 137.2, tz: 9, dst: '', ez: 'TOY', li: 'TOY', cc: 'JP' },
+  FSZ: { lat: 34.8, lon: 138.2, tz: 9, dst: '', ez: 'FSZ', li: 'FSZ', cc: 'JP' },
+  UKB: { lat: 34.6, lon: 135.2, tz: 9, dst: '', ez: 'UKB', li: 'UKB', cc: 'JP' },
+  OKJ: { lat: 34.8, lon: 133.9, tz: 9, dst: '', ez: 'OKJ', li: 'OKJ', cc: 'JP' },
+  HIJ: { lat: 34.4, lon: 132.9, tz: 9, dst: '', ez: 'HIJ', li: 'HIJ', cc: 'JP' },
+  YGJ: { lat: 35.5, lon: 133.2, tz: 9, dst: '', ez: 'YGJ', li: 'YGJ', cc: 'JP' },
+  TAK: { lat: 34.2, lon: 134.0, tz: 9, dst: '', ez: 'TAK', li: 'TAK', cc: 'JP' },
+  MYJ: { lat: 33.8, lon: 132.7, tz: 9, dst: '', ez: 'MYJ', li: 'MYJ', cc: 'JP' },
+  KCZ: { lat: 33.5, lon: 133.7, tz: 9, dst: '', ez: 'KCZ', li: 'KCZ', cc: 'JP' },
+  KKJ: { lat: 33.8, lon: 131.0, tz: 9, dst: '', ez: 'KKJ', li: 'KKJ', cc: 'JP' },
+  HSG: { lat: 33.1, lon: 130.3, tz: 9, dst: '', ez: 'HSG', li: 'HSG', cc: 'JP' },
+  NGS: { lat: 32.9, lon: 129.9, tz: 9, dst: '', ez: 'NGS', li: 'NGS', cc: 'JP' },
+  KMJ: { lat: 32.8, lon: 130.9, tz: 9, dst: '', ez: 'KMJ', li: 'KMJ', cc: 'JP' },
+  OIT: { lat: 33.5, lon: 131.7, tz: 9, dst: '', ez: 'OIT', li: 'OIT', cc: 'JP' },
+  KMI: { lat: 31.9, lon: 131.4, tz: 9, dst: '', ez: 'KMI', li: 'KMI', cc: 'JP' },
+  KOJ: { lat: 31.8, lon: 130.7, tz: 9, dst: '', ez: 'KOJ', li: 'KOJ', cc: 'JP' },
+  SHI: { lat: 24.8, lon: 125.1, tz: 9, dst: '', ez: 'SHI', li: 'SHI', cc: 'JP' },
+  ISG: { lat: 24.4, lon: 124.2, tz: 9, dst: '', ez: 'ISG', li: 'ISG', cc: 'JP' },
   ICN: { lat: 37.5, lon: 126.4, tz: 9, dst: '', ez: 'ICN', li: 'SEL', cc: 'KR' },
+  PUS: { lat: 35.2, lon: 128.9, tz: 9, dst: '', ez: 'PUS', li: 'PUS', cc: 'KR' },
+  CJU: { lat: 33.5, lon: 126.5, tz: 9, dst: '', ez: 'CJU', li: 'CJU', cc: 'KR' },
+  TAE: { lat: 35.9, lon: 128.6, tz: 9, dst: '', ez: 'TAE', li: 'TAE', cc: 'KR' },
+  CJJ: { lat: 36.7, lon: 127.5, tz: 9, dst: '', ez: 'CJJ', li: 'CJJ', cc: 'KR' },
+  MWX: { lat: 35.0, lon: 126.4, tz: 9, dst: '', ez: 'MWX', li: 'MWX', cc: 'KR' },
   HKG: { lat: 22.3, lon: 113.9, tz: 8, dst: '', ez: 'HKG', li: 'HKG', cc: 'CN' },
+  MFM: { lat: 22.1, lon: 113.6, tz: 8, dst: '', ez: 'MFM', li: 'MFM', cc: 'CN' },
+  SHA: { lat: 31.1, lon: 121.8, tz: 8, dst: '', ez: 'PVG', li: 'SHA', cc: 'CN' },
+  BJS: { lat: 40.1, lon: 116.6, tz: 8, dst: '', ez: 'PEK', li: 'BJS', cc: 'CN' },
+  CAN: { lat: 23.4, lon: 113.3, tz: 8, dst: '', ez: 'CAN', li: 'CAN', cc: 'CN' },
+  SZX: { lat: 22.6, lon: 113.8, tz: 8, dst: '', ez: 'SZX', li: 'SZX', cc: 'CN' },
+  XMN: { lat: 24.5, lon: 118.1, tz: 8, dst: '', ez: 'XMN', li: 'XMN', cc: 'CN' },
+  FOC: { lat: 26.0, lon: 119.7, tz: 8, dst: '', ez: 'FOC', li: 'FOC', cc: 'CN' },
+  HGH: { lat: 30.2, lon: 120.4, tz: 8, dst: '', ez: 'HGH', li: 'HGH', cc: 'CN' },
+  NKG: { lat: 31.7, lon: 118.9, tz: 8, dst: '', ez: 'NKG', li: 'NKG', cc: 'CN' },
+  CTU: { lat: 30.6, lon: 104.0, tz: 8, dst: '', ez: 'TFU', li: 'CTU', cc: 'CN' },
+  CKG: { lat: 29.7, lon: 106.6, tz: 8, dst: '', ez: 'CKG', li: 'CKG', cc: 'CN' },
+  WUH: { lat: 30.8, lon: 114.2, tz: 8, dst: '', ez: 'WUH', li: 'WUH', cc: 'CN' },
+  XIY: { lat: 34.4, lon: 108.8, tz: 8, dst: '', ez: 'XIY', li: 'XIY', cc: 'CN' },
+  TAO: { lat: 36.4, lon: 120.1, tz: 8, dst: '', ez: 'TAO', li: 'TAO', cc: 'CN' },
+  TSN: { lat: 39.1, lon: 117.3, tz: 8, dst: '', ez: 'TSN', li: 'TSN', cc: 'CN' },
+  KMG: { lat: 25.1, lon: 102.9, tz: 8, dst: '', ez: 'KMG', li: 'KMG', cc: 'CN' },
+  CSX: { lat: 28.2, lon: 113.2, tz: 8, dst: '', ez: 'CSX', li: 'CSX', cc: 'CN' },
+  DLC: { lat: 39.0, lon: 121.5, tz: 8, dst: '', ez: 'DLC', li: 'DLC', cc: 'CN' },
+  HRB: { lat: 45.6, lon: 126.3, tz: 8, dst: '', ez: 'HRB', li: 'HRB', cc: 'CN' },
   BKK: { lat: 13.7, lon: 100.7, tz: 7, dst: '', ez: 'BKK', li: 'BKK', cc: 'TH' },
+  CNX: { lat: 18.8, lon: 98.96, tz: 7, dst: '', ez: 'CNX', li: 'CNX', cc: 'TH' },
+  HKT: { lat: 8.1, lon: 98.3, tz: 7, dst: '', ez: 'HKT', li: 'HKT', cc: 'TH' },
+  KBV: { lat: 8.1, lon: 98.98, tz: 7, dst: '', ez: 'KBV', li: 'KBV', cc: 'TH' },
+  HDY: { lat: 6.9, lon: 100.4, tz: 7, dst: '', ez: 'HDY', li: 'HDY', cc: 'TH' },
+  USM: { lat: 9.5, lon: 100.06, tz: 7, dst: '', ez: 'USM', li: 'USM', cc: 'TH' },
   SIN: { lat: 1.36, lon: 104.0, tz: 8, dst: '', ez: 'SIN', li: 'SIN', cc: 'SG' },
+  KUL: { lat: 2.7, lon: 101.7, tz: 8, dst: '', ez: 'KUL', li: 'KUL', cc: 'MY' },
+  PEN: { lat: 5.3, lon: 100.3, tz: 8, dst: '', ez: 'PEN', li: 'PEN', cc: 'MY' },
+  BKI: { lat: 5.9, lon: 116.05, tz: 8, dst: '', ez: 'BKI', li: 'BKI', cc: 'MY' },
+  LGK: { lat: 6.3, lon: 99.7, tz: 8, dst: '', ez: 'LGK', li: 'LGK', cc: 'MY' },
+  JHB: { lat: 1.6, lon: 103.7, tz: 8, dst: '', ez: 'JHB', li: 'JHB', cc: 'MY' },
+  SGN: { lat: 10.8, lon: 106.65, tz: 7, dst: '', ez: 'SGN', li: 'SGN', cc: 'VN' },
+  HAN: { lat: 21.2, lon: 105.8, tz: 7, dst: '', ez: 'HAN', li: 'HAN', cc: 'VN' },
   DAD: { lat: 16.05, lon: 108.2, tz: 7, dst: '', ez: 'DAD', li: 'DAD', cc: 'VN' },
+  CXR: { lat: 12.0, lon: 109.2, tz: 7, dst: '', ez: 'CXR', li: 'CXR', cc: 'VN' },
+  PQC: { lat: 10.2, lon: 103.97, tz: 7, dst: '', ez: 'PQC', li: 'PQC', cc: 'VN' },
+  HPH: { lat: 20.8, lon: 106.7, tz: 7, dst: '', ez: 'HPH', li: 'HPH', cc: 'VN' },
+  MNL: { lat: 14.5, lon: 121.0, tz: 8, dst: '', ez: 'MNL', li: 'MNL', cc: 'PH' },
+  CEB: { lat: 10.3, lon: 123.98, tz: 8, dst: '', ez: 'CEB', li: 'CEB', cc: 'PH' },
+  CRK: { lat: 15.2, lon: 120.56, tz: 8, dst: '', ez: 'CRK', li: 'CRK', cc: 'PH' },
+  MPH: { lat: 11.9, lon: 121.95, tz: 8, dst: '', ez: 'MPH', li: 'MPH', cc: 'PH' },
+  PPS: { lat: 9.7, lon: 118.76, tz: 8, dst: '', ez: 'PPS', li: 'PPS', cc: 'PH' },
+  DVO: { lat: 7.1, lon: 125.6, tz: 8, dst: '', ez: 'DVO', li: 'DVO', cc: 'PH' },
+  DPS: { lat: -8.7, lon: 115.2, tz: 8, dst: '', ez: 'DPS', li: 'DPS', cc: 'ID' },
+  CGK: { lat: -6.1, lon: 106.65, tz: 7, dst: '', ez: 'CGK', li: 'JKT', cc: 'ID' },
+  SUB: { lat: -7.4, lon: 112.8, tz: 7, dst: '', ez: 'SUB', li: 'SUB', cc: 'ID' },
+  JOG: { lat: -7.9, lon: 110.06, tz: 7, dst: '', ez: 'YIA', li: 'JOG', cc: 'ID' },
+  LOP: { lat: -8.76, lon: 116.3, tz: 8, dst: '', ez: 'LOP', li: 'LOP', cc: 'ID' },
+  PNH: { lat: 11.55, lon: 104.84, tz: 7, dst: '', ez: 'KTI', li: 'PNH', cc: 'KH' },
+  REP: { lat: 13.4, lon: 103.8, tz: 7, dst: '', ez: 'SAI', li: 'REP', cc: 'KH' },
+  RGN: { lat: 16.9, lon: 96.13, tz: 6.5, dst: '', ez: 'RGN', li: 'RGN', cc: 'MM' },
+  VTE: { lat: 17.99, lon: 102.56, tz: 7, dst: '', ez: 'VTE', li: 'VTE', cc: 'LA' },
+  BWN: { lat: 4.9, lon: 114.9, tz: 8, dst: '', ez: 'BWN', li: 'BWN', cc: 'BN' },
+  ULN: { lat: 47.65, lon: 106.82, tz: 8, dst: '', ez: 'UBN', li: 'ULN', cc: 'MN' },
+  MLE: { lat: 4.19, lon: 73.53, tz: 5, dst: '', ez: 'MLE', li: 'MLE', cc: 'MV' },
+  DEL: { lat: 28.56, lon: 77.1, tz: 5.5, dst: '', ez: 'DEL', li: 'DEL', cc: 'IN' },
+  BOM: { lat: 19.09, lon: 72.87, tz: 5.5, dst: '', ez: 'BOM', li: 'BOM', cc: 'IN' },
+  BLR: { lat: 13.2, lon: 77.7, tz: 5.5, dst: '', ez: 'BLR', li: 'BLR', cc: 'IN' },
+  MAA: { lat: 12.99, lon: 80.17, tz: 5.5, dst: '', ez: 'MAA', li: 'MAA', cc: 'IN' },
+  CCU: { lat: 22.65, lon: 88.45, tz: 5.5, dst: '', ez: 'CCU', li: 'CCU', cc: 'IN' },
+  KTM: { lat: 27.7, lon: 85.36, tz: 5.75, dst: '', ez: 'KTM', li: 'KTM', cc: 'NP' },
+  CMB: { lat: 7.18, lon: 79.88, tz: 5.5, dst: '', ez: 'CMB', li: 'CMB', cc: 'LK' },
+  DAC: { lat: 23.84, lon: 90.4, tz: 6, dst: '', ez: 'DAC', li: 'DAC', cc: 'BD' },
+  DXB: { lat: 25.25, lon: 55.36, tz: 4, dst: '', ez: 'DXB', li: 'DXB', cc: 'AE' },
+  AUH: { lat: 24.43, lon: 54.65, tz: 4, dst: '', ez: 'AUH', li: 'AUH', cc: 'AE' },
+  DOH: { lat: 25.27, lon: 51.6, tz: 3, dst: '', ez: 'DOH', li: 'DOH', cc: 'QA' },
+  IST: { lat: 41.26, lon: 28.74, tz: 3, dst: '', ez: 'IST', li: 'IST', cc: 'TR' },
   LHR: { lat: 51.47, lon: -0.45, tz: 0, dst: 'eu', ez: 'LHR', li: 'LON', cc: 'UK' },
   CDG: { lat: 49.0, lon: 2.55, tz: 1, dst: 'eu', ez: 'CDG', li: 'PAR', cc: 'FR' },
   FRA: { lat: 50.03, lon: 8.57, tz: 1, dst: 'eu', ez: 'FRA', li: 'FRA', cc: 'DE' },
   AMS: { lat: 52.3, lon: 4.76, tz: 1, dst: 'eu', ez: 'AMS', li: 'AMS', cc: 'NL' },
   VIE: { lat: 48.1, lon: 16.57, tz: 1, dst: 'eu', ez: 'VIE', li: 'VIE', cc: 'AT' },
+  MUC: { lat: 48.35, lon: 11.79, tz: 1, dst: 'eu', ez: 'MUC', li: 'MUC', cc: 'DE' },
+  BER: { lat: 52.37, lon: 13.5, tz: 1, dst: 'eu', ez: 'BER', li: 'BER', cc: 'DE' },
+  PRG: { lat: 50.1, lon: 14.26, tz: 1, dst: 'eu', ez: 'PRG', li: 'PRG', cc: 'CZ' },
+  ROM: { lat: 41.8, lon: 12.25, tz: 1, dst: 'eu', ez: 'FCO', li: 'ROM', cc: 'IT' },
+  MIL: { lat: 45.63, lon: 8.72, tz: 1, dst: 'eu', ez: 'MXP', li: 'MIL', cc: 'IT' },
+  VCE: { lat: 45.5, lon: 12.35, tz: 1, dst: 'eu', ez: 'VCE', li: 'VCE', cc: 'IT' },
+  ZRH: { lat: 47.46, lon: 8.55, tz: 1, dst: 'eu', ez: 'ZRH', li: 'ZRH', cc: 'CH' },
+  GVA: { lat: 46.24, lon: 6.11, tz: 1, dst: 'eu', ez: 'GVA', li: 'GVA', cc: 'CH' },
+  MAD: { lat: 40.47, lon: -3.56, tz: 1, dst: 'eu', ez: 'MAD', li: 'MAD', cc: 'ES' },
+  BCN: { lat: 41.3, lon: 2.08, tz: 1, dst: 'eu', ez: 'BCN', li: 'BCN', cc: 'ES' },
+  LIS: { lat: 38.77, lon: -9.13, tz: 0, dst: 'eu', ez: 'LIS', li: 'LIS', cc: 'PT' },
+  ATH: { lat: 37.94, lon: 23.94, tz: 2, dst: 'eu', ez: 'ATH', li: 'ATH', cc: 'GR' },
+  CPH: { lat: 55.62, lon: 12.65, tz: 1, dst: 'eu', ez: 'CPH', li: 'CPH', cc: 'DK' },
+  HEL: { lat: 60.32, lon: 24.96, tz: 2, dst: 'eu', ez: 'HEL', li: 'HEL', cc: 'FI' },
+  STO: { lat: 59.65, lon: 17.92, tz: 1, dst: 'eu', ez: 'ARN', li: 'STO', cc: 'SE' },
+  OSL: { lat: 60.2, lon: 11.08, tz: 1, dst: 'eu', ez: 'OSL', li: 'OSL', cc: 'NO' },
+  BRU: { lat: 50.9, lon: 4.48, tz: 1, dst: 'eu', ez: 'BRU', li: 'BRU', cc: 'BE' },
+  BUD: { lat: 47.44, lon: 19.26, tz: 1, dst: 'eu', ez: 'BUD', li: 'BUD', cc: 'HU' },
+  WAW: { lat: 52.17, lon: 20.97, tz: 1, dst: 'eu', ez: 'WAW', li: 'WAW', cc: 'PL' },
+  DUB: { lat: 53.42, lon: -6.27, tz: 0, dst: 'eu', ez: 'DUB', li: 'DUB', cc: 'IE' },
+  EDI: { lat: 55.95, lon: -3.37, tz: 0, dst: 'eu', ez: 'EDI', li: 'EDI', cc: 'UK' },
+  MAN: { lat: 53.35, lon: -2.27, tz: 0, dst: 'eu', ez: 'MAN', li: 'MAN', cc: 'UK' },
+  NCE: { lat: 43.66, lon: 7.21, tz: 1, dst: 'eu', ez: 'NCE', li: 'NCE', cc: 'FR' },
   LAX: { lat: 33.94, lon: -118.4, tz: -8, dst: 'us', ez: 'LAX', li: 'LAX', cc: 'US' },
   SFO: { lat: 37.6, lon: -122.4, tz: -8, dst: 'us', ez: 'SFO', li: 'SFO', cc: 'US' },
   SEA: { lat: 47.45, lon: -122.3, tz: -8, dst: 'us', ez: 'SEA', li: 'SEA', cc: 'US' },
   JFK: { lat: 40.64, lon: -73.78, tz: -5, dst: 'us', ez: 'JFK', li: 'NYC', cc: 'US' },
   YVR: { lat: 49.19, lon: -123.18, tz: -8, dst: 'us', ez: 'YVR', li: 'YVR', cc: 'CA' },
+  ONT: { lat: 34.06, lon: -117.6, tz: -8, dst: 'us', ez: 'ONT', li: 'ONT', cc: 'US' },
+  PHX: { lat: 33.43, lon: -112.0, tz: -7, dst: '', ez: 'PHX', li: 'PHX', cc: 'US' },
+  HOU: { lat: 29.98, lon: -95.34, tz: -6, dst: 'us', ez: 'IAH', li: 'HOU', cc: 'US' },
+  CHI: { lat: 41.98, lon: -87.9, tz: -6, dst: 'us', ez: 'ORD', li: 'CHI', cc: 'US' },
+  DFW: { lat: 32.9, lon: -97.04, tz: -6, dst: 'us', ez: 'DFW', li: 'DFW', cc: 'US' },
+  HNL: { lat: 21.32, lon: -157.92, tz: -10, dst: '', ez: 'HNL', li: 'HNL', cc: 'US' },
+  YYZ: { lat: 43.68, lon: -79.63, tz: -5, dst: 'us', ez: 'YYZ', li: 'YTO', cc: 'CA' },
+  BOS: { lat: 42.36, lon: -71.0, tz: -5, dst: 'us', ez: 'BOS', li: 'BOS', cc: 'US' },
+  WAS: { lat: 38.95, lon: -77.46, tz: -5, dst: 'us', ez: 'IAD', li: 'WAS', cc: 'US' },
+  LAS: { lat: 36.08, lon: -115.15, tz: -8, dst: 'us', ez: 'LAS', li: 'LAS', cc: 'US' },
+  ATL: { lat: 33.64, lon: -84.43, tz: -5, dst: 'us', ez: 'ATL', li: 'ATL', cc: 'US' },
+  MIA: { lat: 25.79, lon: -80.29, tz: -5, dst: 'us', ez: 'MIA', li: 'MIA', cc: 'US' },
+  YYC: { lat: 51.13, lon: -114.01, tz: -7, dst: 'us', ez: 'YYC', li: 'YYC', cc: 'CA' },
+  YUL: { lat: 45.47, lon: -73.74, tz: -5, dst: 'us', ez: 'YUL', li: 'YMQ', cc: 'CA' },
+  MEX: { lat: 19.44, lon: -99.07, tz: -6, dst: '', ez: 'MEX', li: 'MEX', cc: 'MX' },
+  CUN: { lat: 21.04, lon: -86.87, tz: -5, dst: '', ez: 'CUN', li: 'CUN', cc: 'MX' },
+  SAO: { lat: -23.43, lon: -46.47, tz: -3, dst: '', ez: 'GRU', li: 'SAO', cc: 'BR' },
+  BUE: { lat: -34.82, lon: -58.53, tz: -3, dst: '', ez: 'EZE', li: 'BUE', cc: 'AR' },
+  LIM: { lat: -12.02, lon: -77.11, tz: -5, dst: '', ez: 'LIM', li: 'LIM', cc: 'PE' },
+  BOG: { lat: 4.7, lon: -74.14, tz: -5, dst: '', ez: 'BOG', li: 'BOG', cc: 'CO' },
   SYD: { lat: -33.94, lon: 151.17, tz: 10, dst: 'au', ez: 'SYD', li: 'SYD', cc: 'AU' },
   MEL: { lat: -37.67, lon: 144.84, tz: 10, dst: 'au', ez: 'MEL', li: 'MEL', cc: 'AU' },
   BNE: { lat: -27.38, lon: 153.12, tz: 10, dst: '', ez: 'BNE', li: 'BNE', cc: 'AU' },
+  PER: { lat: -31.94, lon: 115.97, tz: 8, dst: '', ez: 'PER', li: 'PER', cc: 'AU' },
+  ADL: { lat: -34.95, lon: 138.53, tz: 9.5, dst: 'au', ez: 'ADL', li: 'ADL', cc: 'AU' },
+  OOL: { lat: -28.16, lon: 153.5, tz: 10, dst: '', ez: 'OOL', li: 'OOL', cc: 'AU' },
+  CNS: { lat: -16.88, lon: 145.75, tz: 10, dst: '', ez: 'CNS', li: 'CNS', cc: 'AU' },
   AKL: { lat: -37.0, lon: 174.8, tz: 12, dst: 'nz', ez: 'AKL', li: 'AKL', cc: 'NZ' },
+  CHC: { lat: -43.49, lon: 172.53, tz: 12, dst: 'nz', ez: 'CHC', li: 'CHC', cc: 'NZ' },
+  ZQN: { lat: -45.02, lon: 168.74, tz: 12, dst: 'nz', ez: 'ZQN', li: 'ZQN', cc: 'NZ' },
   GUM: { lat: 13.48, lon: 144.8, tz: 10, dst: '', ez: 'GUM', li: 'GUM', cc: 'GU' },
+  SPN: { lat: 15.12, lon: 145.73, tz: 10, dst: '', ez: 'SPN', li: 'SPN', cc: 'MP' },
+  ROR: { lat: 7.37, lon: 134.54, tz: 9, dst: '', ez: 'ROR', li: 'ROR', cc: 'PW' },
+  NAN: { lat: -17.76, lon: 177.44, tz: 12, dst: '', ez: 'NAN', li: 'NAN', cc: 'FJ' },
+  JNB: { lat: -26.14, lon: 28.25, tz: 2, dst: '', ez: 'JNB', li: 'JNB', cc: 'ZA' },
+  CPT: { lat: -33.97, lon: 18.6, tz: 2, dst: '', ez: 'CPT', li: 'CPT', cc: 'ZA' },
+  CAI: { lat: 30.12, lon: 31.41, tz: 2, dst: '', ez: 'CAI', li: 'CAI', cc: 'EG' },
+  NBO: { lat: -1.32, lon: 36.93, tz: 3, dst: '', ez: 'NBO', li: 'NBO', cc: 'KE' },
 };
 const AIR = {
   CI: ['中華航空', 'FSC', 1.04, '23 kg ×1', 'https://www.china-airlines.com/tw/zh'],
@@ -601,9 +927,20 @@ const AIR = {
   TK: ['土耳其航空', 'FSC', 0.87, '23–30 kg', 'https://www.turkishairlines.com/zh-tw/'],
   KL: ['荷蘭皇家航空', 'FSC', 1.02, '23 kg ×1', 'https://www.klm.com.tw/'],
   UA: ['聯合航空', 'FSC', 0.98, '23 kg ×1', 'https://www.united.com/'],
+  CA: ['中國國際航空', 'FSC', 0.92, '23 kg ×1', 'https://www.airchina.com.cn/'],
+  MU: ['東方航空', 'FSC', 0.90, '23 kg ×1', 'https://www.ceair.com/'],
+  CZ: ['南方航空', 'FSC', 0.90, '23 kg ×1', 'https://www.csair.com/'],
+  MF: ['廈門航空', 'FSC', 0.92, '23 kg ×1', 'https://www.xiamenair.com/'],
+  NX: ['澳門航空', 'FSC', 0.95, '23 kg ×1', 'https://www.airmacau.com.mo/'],
+  VJ: ['越捷航空', 'LCC', 0.68, '需加購', 'https://www.vietjetair.com/'],
+  PR: ['菲律賓航空', 'FSC', 0.90, '23 kg ×1', 'https://www.philippineairlines.com/'],
+  '5J': ['宿霧太平洋航空', 'LCC', 0.66, '需加購', 'https://www.cebupacificair.com/'],
+  MH: ['馬來西亞航空', 'FSC', 0.92, '23–30 kg', 'https://www.malaysiaairlines.com/'],
+  QR: ['卡達航空', 'FSC', 0.95, '25–30 kg', 'https://www.qatarairways.com/'],
+  QF: ['澳洲航空', 'FSC', 1.02, '23–30 kg', 'https://www.qantas.com/'],
   DL: ['達美航空', 'FSC', 0.99, '23 kg ×1', 'https://www.delta.com/'],
 };
-const ALLY = {"CI": "天合聯盟", "BR": "星空聯盟", "JX": "—", "IT": "低成本", "JL": "寰宇一家", "NH": "星空聯盟", "KE": "天合聯盟", "OZ": "星空聯盟", "MM": "低成本", "CX": "寰宇一家", "SQ": "星空聯盟", "TG": "星空聯盟", "VN": "天合聯盟", "TR": "低成本", "EK": "—", "TK": "星空聯盟", "KL": "天合聯盟", "UA": "星空聯盟", "DL": "天合聯盟"};
+const ALLY = {"CA": "星空聯盟", "MU": "天合聯盟", "CZ": "—", "MF": "天合聯盟", "NX": "—", "VJ": "低成本", "PR": "—", "5J": "低成本", "MH": "寰宇一家", "QR": "寰宇一家", "QF": "寰宇一家", "CI": "天合聯盟", "BR": "星空聯盟", "JX": "—", "IT": "低成本", "JL": "寰宇一家", "NH": "星空聯盟", "KE": "天合聯盟", "OZ": "星空聯盟", "MM": "低成本", "CX": "寰宇一家", "SQ": "星空聯盟", "TG": "星空聯盟", "VN": "天合聯盟", "TR": "低成本", "EK": "—", "TK": "星空聯盟", "KL": "天合聯盟", "UA": "星空聯盟", "DL": "天合聯盟"};
 const SCHENGEN = '免簽證，180 天內最多停留 90 天；歐盟 ETIAS 電子旅行許可預計 2026 年第 4 季啟用，啟用後設有過渡期，出發前請確認是否需申請';
 const ENTRY = {
   JP: '免簽證，每次最多停留 90 天；可先在 Visit Japan Web 登錄入境與海關資料，通關較快',
@@ -613,7 +950,7 @@ const ENTRY = {
   SG: '免簽證，最多停留 30 天；抵達前 3 天內填寫 SG Arrival Card（電子入境卡）',
   VN: '需辦簽證：建議出發前 2–3 週上越南官方網站申請電子簽證 e-Visa（直飛富國島除外）',
   UK: '免簽證，最多停留 6 個月；須事先申請英國電子旅行授權 ETA',
-  FR: SCHENGEN, DE: SCHENGEN, NL: SCHENGEN, AT: SCHENGEN,
+  FR: SCHENGEN, DE: SCHENGEN, NL: SCHENGEN, AT: SCHENGEN, CZ: SCHENGEN, IT: SCHENGEN, CH: SCHENGEN, ES: SCHENGEN, PT: SCHENGEN, GR: SCHENGEN, DK: SCHENGEN, FI: SCHENGEN, SE: SCHENGEN, NO: SCHENGEN, BE: SCHENGEN, HU: SCHENGEN, PL: SCHENGEN,
   US: '需事先申請 ESTA 旅行許可（免簽計畫，最多停留 90 天）',
   CA: '需事先申請加拿大電子旅行證 eTA',
   AU: '需事先申請澳洲電子旅行授權 ETA（可用官方 App 申請）',
@@ -683,7 +1020,7 @@ function quote(q, opt) {
   const adv = lead < 7 ? 1.32 : lead < 21 ? 1.16 : lead < 45 ? 1.05 : lead > 240 ? 1.04 : 1;
   const cabin = q.cabin === 'biz' ? (D.reg >= 2 ? 3.3 : 2.5) : 1;
   const trip = q.ret ? 1 : 0.62;
-  const route = opt.direct ? 1 : (opt.via === '桃園' ? 1.03 : D.reg >= 2 ? 0.88 : 0.84);
+  const route = opt.direct ? 1 : (opt.via === '桃園' ? 1.03 : D.min <= 240 ? 1.02 : D.min <= 480 ? 0.92 : 0.87);
   const org = q.origin === 'TPE' ? 1 : 1.06;
   const noise = 0.96 + hash(q.origin + q.dest + q.dep + (q.ret || '') + opt.c + opt.via) * 0.08;
   const sf = q.ret ? slotFactor(q.outSlot || 'any', q.retSlot || 'any', opt) : (slotOf(q.outSlot).out || 1);
@@ -770,7 +1107,8 @@ function slotFactor(outSlot, retSlot, opt) {
 
 /* ===================== 訂購通路（帶入日期的旅行社／OTA 搜尋結果頁） ===================== */
 function links(q, opt) {
-  const D = DEST[q.dest], G = GEO[q.dest], G2 = GEO[q.dest2 || q.dest], oj = !!(q.dest2 && q.dest2 !== q.dest), rt = !!q.ret, pax = q.pax || 1, biz = q.cabin === 'biz';
+  const cg = c => GEO[c] || { li: c, ez: c, cc: '' };
+  const D = DEST[q.dest], G = cg(q.dest), G2 = cg(q.dest2 || q.dest), oj = !!(q.dest2 && q.dest2 !== q.dest), rt = !!q.ret, pax = q.pax || 1, biz = q.cabin === 'biz';
   const oCity = { TPE: 'TPE', TSA: 'TPE', RMQ: 'TXG', KHH: 'KHH' }[q.origin];
   const oApt = { TPE: 'TPE', TSA: 'TPE', RMQ: 'RMQ', KHH: 'KHH' }[q.origin];
   const air = opt ? opt.c : '', direct = opt ? opt.direct : false;
@@ -805,7 +1143,7 @@ const S = {
 try { const saved = JSON.parse(localStorage.getItem('twflight2') || '{}'); Object.assign(S, saved); } catch (e) {}
 if (!SLOTS.some(s => s.id === S.outSlot)) S.outSlot = 'any'; if (!SLOTS.some(s => s.id === S.retSlot)) S.retSlot = 'any';
 if (S.dep < addDays(T, 1)) { S.dep = addDays(T, 30); S.ret = addDays(T, 34); }
-if (!DEST[S.dest]) S.dest = 'TYO';
+if (!DEST[S.dest] && !/^[A-Z]{3}$/.test(S.dest || '')) S.dest = 'TYO';
 if (!Array.isArray(S.favs)) S.favs = [];
 if (!['rt', 'ow', 'oj'].includes(S.trip)) S.trip = 'rt';
 if (!ORIGINS[S.origin]) S.origin = 'TPE';
@@ -826,7 +1164,7 @@ const tagCls = t => 't-' + t;
 
 /* ---------- 選單 ---------- */
 function destOptions(sel, origin) {
-  return REGIONS.map((r, i) => `<optgroup label="${r}">` + Object.entries(DEST).filter(([, d]) => d.reg === i)
+  return REGIONS.map((r, i) => `<optgroup label="${r}">` + Object.entries(DEST).filter(([, d]) => d.grp === i)
     .map(([c, d]) => { const ok = !origin || routeOptions(origin, c).length; return `<option value="${c}" ${c === sel ? 'selected' : ''} ${ok ? '' : 'disabled'}>${d.city}（${c}）${d.cty}${ok ? '' : '・此機場無航線'}</option>`; }).join('') + '</optgroup>').join('');
 }
 function fillStatic() {
@@ -847,9 +1185,10 @@ function fillStatic() {
 
 /* ---------- 查詢頁 ---------- */
 function syncForm() {
-  $('origin').value = S.origin; $('dest').innerHTML = destOptions(S.dest, S.origin);
-  if (!routeOptions(S.origin, S.dest).length) { S.dest = 'TYO'; $('dest').value = 'TYO'; }
-  const d2 = Object.keys(DEST).filter(c => c !== S.dest && DEST[c].reg === DEST[S.dest].reg && optsFor({ origin: S.origin, dest: S.dest, dest2: c }).length);
+  $('origin').value = S.origin;
+  if (DEST[S.dest] && !routeOptions(S.origin, S.dest).length) S.dest = 'TYO';
+  if (document.activeElement !== $('destQ')) $('destQ').value = destLabel(S.dest);
+  const d2 = !DEST[S.dest] ? [] : Object.keys(DEST).filter(c => c !== S.dest && DEST[c].grp === DEST[S.dest].grp && optsFor({ origin: S.origin, dest: S.dest, dest2: c }).length);
   if (S.trip === 'oj' && !d2.includes(S.dest2)) S.dest2 = d2[0] || '';
   $('dest2').innerHTML = d2.length ? d2.map(c => `<option value="${c}" ${c === S.dest2 ? 'selected' : ''}>${DEST[c].city}（${c}）</option>`).join('') : '<option value="">同區沒有可搭配的城市</option>';
   $('dest2Wrap').classList.toggle('hidden', S.trip !== 'oj');
@@ -864,6 +1203,39 @@ function syncForm() {
   $('oslot').value = S.outSlot; $('rslot').value = S.retSlot; $('chd').value = S.chd; $('inf').value = S.inf;
   $('stayLbl').textContent = hasRet() ? `${stay()} 天 ${stay() - 1} 夜` : '';
   $('fBag').setAttribute('aria-pressed', S.bag); $('fBud').setAttribute('aria-pressed', S.fBud); $('sort').value = S.sort;
+}
+const destLabel = c => DEST[c] ? `${DEST[c].city}（${c}）${DEST[c].cty}` : `${c}（自訂機場代碼）`;
+let comboIdx = -1;
+function comboItems(qs) {
+  const ok = c => routeOptions(S.origin, c).length > 0;
+  const item = c => { const D = DEST[c], dir = D.d.length && ok(c) && routeOptions(S.origin, c).some(o => o.direct); return `<button type="button" class="copt" role="option" data-pick="${c}" ${ok(c) ? '' : 'disabled'}><span><b>${D.city}</b> <span class="cen">${D.en}</span><small>${D.cty}${ok(c) ? '' : '・此機場無航線'}</small></span><span class="ccode">${c}${dir ? '<i>直飛</i>' : ''}</span></button>`; };
+  const s = qs.trim().toLowerCase();
+  if (!s) {
+    const hot = Object.keys(DEST).filter(c => DEST[c].hot);
+    return `<div class="cgrp">熱門目的地</div>${hot.map(item).join('')}` + REGIONS.map((r, i) => `<div class="cgrp">${r}</div>` + Object.keys(DEST).filter(c => DEST[c].grp === i && !DEST[c].hot).map(item).join('')).join('');
+  }
+  const score = c => { const D = DEST[c], k = c.toLowerCase(); if (k === s || D.gf.toLowerCase() === s || GEO[c].ez.toLowerCase() === s) return 0; if (D.city.startsWith(qs.trim()) || D.en.toLowerCase().startsWith(s)) return 1; return 2; };
+  const hit = Object.keys(DEST).filter(c => { const D = DEST[c]; return [c, D.gf, GEO[c].ez, D.city, D.en, D.cty, D.apt, REGIONS[D.grp]].some(x => String(x).toLowerCase().includes(s)); }).sort((a, b) => score(a) - score(b)).slice(0, 40);
+  let html = hit.map(item).join('');
+  const code = qs.trim().toUpperCase();
+  if (/^[A-Z]{3}$/.test(code) && !DEST[code] && !Object.keys(DEST).some(c => DEST[c].gf === code || GEO[c].ez === code)) html += `<button type="button" class="copt" role="option" data-pick="${code}"><span><b>用機場代碼 ${code} 查詢</b><small>名單外的目的地：不提供估價，直接帶日期到旅行社搜尋</small></span><span class="ccode">${code}</span></button>`;
+  return html || `<div class="cempty">找不到「${qs.replace(/[<>&"]/g, '')}」。可輸入 3 碼機場代碼（例如 KIX、CEB）直接查詢。</div>`;
+}
+function openCombo() { const l = $('destList'); l.innerHTML = comboItems($('destQ').value === destLabel(S.dest) ? '' : $('destQ').value); l.classList.remove('hidden'); $('destQ').setAttribute('aria-expanded', 'true'); comboIdx = -1; }
+function closeCombo() { $('destList').classList.add('hidden'); $('destQ').setAttribute('aria-expanded', 'false'); }
+function pickDest(c) { S.dest = c; S.sel = ''; closeCombo(); $('destQ').value = destLabel(c); $('destQ').blur(); renderSearch(); }
+function renderCustom() {
+  const c = S.dest;
+  $('searchBody').classList.add('hidden'); $('customBox').classList.remove('hidden'); $('budgetAlert').innerHTML = '';
+  $('heroTitle').textContent = `${c}・${hasRet() ? stay() + ' 天 ' + (stay() - 1) + ' 夜' : '單程'}`;
+  $('heroSub').textContent = `${ORIGINS[S.origin].name}出發・${fmtMD(S.dep)}${hasRet() ? ' – ' + fmtMD(S.ret) : ''}・${whoTxt()}`;
+  $('passPriceLbl').textContent = '參考估價'; $('passPrice').textContent = '無估價'; $('passRange').textContent = '名單外的目的地，請直接到旅行社查詢即時票價'; $('passSeason').className = 'tag t-mid'; $('passSeason').textContent = '自訂目的地';
+  drawMap();
+  const ls = links({ ...q(), dest2: null }, null);
+  GO = ls.map(l => l.u);
+  $('customList').innerHTML = ls.map((l, i) => `<button type="button" class="ch ${i === 0 ? 'pri' : ''}" data-go="${i}"><b>${l.k}</b><span>${l.t.split('・')[0]}・已帶入 ${c}、日期與人數</span><i>前往 →</i></button>`).join('');
+  $('dockLbl').textContent = '自訂目的地'; $('dockPrice').textContent = c; $('dockBtn').dataset.k = '';
+  save();
 }
 function rows() {
   const qq = q(), D = DEST[S.dest];
@@ -883,25 +1255,26 @@ function drawPass(list) {
   $('passRange').textContent = `區間 ${money(best.p.lo * PM())} – ${money(best.p.hi * PM())}・${best.A[0]}${best.opt.direct ? '直飛' : '經' + best.opt.via}`;
 }
 function drawMap() {
-  const W = 1000, H = 430, X = lon => ((lon < -30 ? lon + 360 : lon) + 12) / 310 * W, Y = lat => (62 - lat) / 104 * H;
-  const ox = X(121.3), oy = Y(25), avail = Object.keys(DEST).filter(c => routeOptions(S.origin, c).length);
+  const W = 1000, H = 430, X = lon => ((lon < -30 ? lon + 360 : lon) + 22) / 344 * W, Y = lat => (63 - lat) / 112 * H;
+  const ox = X(121.3), oy = Y(25), avail = Object.keys(DEST).filter(c => routeOptions(S.origin, c).length), has = !!DEST[S.dest];
   const arc = c => { const x = X(GEO[c].lon), y = Y(GEO[c].lat), d = Math.hypot(x - ox, y - oy); return `M${ox} ${oy} Q${(x + ox) / 2} ${(y + oy) / 2 - d * 0.3} ${x} ${y}`; };
   let g = '';
-  for (let lo = 0; lo <= 300; lo += 30) g += `<line x1="${X(lo)}" y1="0" x2="${X(lo)}" y2="${H}" />`;
+  for (let lo = -15; lo <= 315; lo += 30) g += `<line x1="${X(lo)}" y1="0" x2="${X(lo)}" y2="${H}" />`;
   for (let la = -40; la <= 60; la += 20) g += `<line x1="0" y1="${Y(la)}" x2="${W}" y2="${Y(la)}" />`;
-  const regs = [['歐洲', 70, 18], ['北美', 880, 22], ['東北亞', 520, 34], ['東南亞', 300, 262], ['大洋洲', 560, 410]];
-  const sx = X(GEO[S.dest].lon), sy = Y(GEO[S.dest].lat), right = sx > W - 140;
+  const regs = [['歐洲', 10, 58], ['北美', 255, 56], ['東北亞', 132, 52], ['東南亞', 98, -2], ['南亞', 72, 30], ['大洋洲', 132, -40], ['中南美', 300, -14], ['非洲', 22, 8]].map(([t, lo, la]) => [t, X(lo), Y(la)]);
+  const sx = has ? X(GEO[S.dest].lon) : 0, sy = has ? Y(GEO[S.dest].lat) : 0, right = sx > W - 140;
   $('map').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
    <g class="m-grid">${g}</g>
    ${regs.map(([t, x, y]) => `<text x="${x}" y="${y}" class="m-reg" font-size="17" letter-spacing="3" text-anchor="middle">${t}</text>`).join('')}
-   <g class="m-route">${avail.filter(c => c !== S.dest).map(c => `<path d="${arc(c)}"/>`).join('')}</g>
-   <path d="${arc(S.dest)}" fill="none" stroke="#ff8a6e" stroke-width="10" opacity=".22" stroke-linecap="round"/>
+   <g class="m-route">${avail.filter(c => c !== S.dest && routeOptions(S.origin, c).some(o => o.direct) && DEST[c].hot).map(c => `<path d="${arc(c)}"/>`).join('')}</g>
+   ${Object.keys(DEST).map(c => { const ok = avail.includes(c), x = X(GEO[c].lon), y = Y(GEO[c].lat); return c === S.dest ? '' : `<g class="pt" data-dot="${ok ? c : ''}" ${ok ? '' : 'opacity=".35"'}><circle cx="${x}" cy="${y}" r="14" fill="transparent"/><circle cx="${x}" cy="${y}" r="5" class="m-dot"/><title>${DEST[c].city}（${c}）${ok ? '' : '・此機場無航線'}</title></g>`; }).join('')}
+   ${has ? `   <path d="${arc(S.dest)}" fill="none" stroke="#ff8a6e" stroke-width="10" opacity=".22" stroke-linecap="round"/>
    <path class="arc" pathLength="1" d="${arc(S.dest)}" fill="none" stroke="#ff6a4d" stroke-width="3.6" stroke-linecap="round"/>
    ${isOJ() ? `<path d="${arc(S.dest2)}" fill="none" stroke="#1f4fbf" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><circle cx="${X(GEO[S.dest2].lon)}" cy="${Y(GEO[S.dest2].lat)}" r="7" fill="#1f4fbf" stroke="#fff" stroke-width="2.5"/><text x="${right ? sx - 12 : sx + 12}" y="${sy + 38}" text-anchor="${right ? 'end' : 'start'}" fill="#1f4fbf" font-size="17" font-weight="700">${DEST[S.dest2].city} 回程</text>` : ''}
-   ${Object.keys(DEST).map(c => { const ok = avail.includes(c), x = X(GEO[c].lon), y = Y(GEO[c].lat); return c === S.dest ? '' : `<g class="pt" data-dot="${ok ? c : ''}" ${ok ? '' : 'opacity=".35"'}><circle cx="${x}" cy="${y}" r="14" fill="transparent"/><circle cx="${x}" cy="${y}" r="5" class="m-dot"/><title>${DEST[c].city}（${c}）${ok ? '' : '・此機場無航線'}</title></g>`; }).join('')}
    <circle class="pulse" cx="${sx}" cy="${sy}" r="8" fill="#ff6a4d"/><circle cx="${sx}" cy="${sy}" r="8" fill="#ff6a4d" stroke="var(--card)" stroke-width="2.5"/>
    <text x="${right ? sx - 12 : sx + 12}" y="${sy - 12}" text-anchor="${right ? 'end' : 'start'}" fill="var(--ink)" font-size="26" font-weight="700">${DEST[S.dest].city}</text>
    <text x="${right ? sx - 12 : sx + 12}" y="${sy + 14}" text-anchor="${right ? 'end' : 'start'}" fill="var(--mute)" font-size="17" font-family="Outfit">${S.dest}・${(tzOf(S.dest, S.dep) >= 0 ? 'UTC+' : 'UTC')}${tzOf(S.dest, S.dep)}</text>
+` : ''}
    <circle cx="${ox}" cy="${oy}" r="8" fill="var(--band)"/><circle cx="${ox}" cy="${oy}" r="14" fill="none" stroke="var(--band)" opacity=".35"/>
    <text x="${ox - 14}" y="${oy + 26}" text-anchor="end" fill="var(--ink)" font-size="18" font-weight="700">${ORIGINS[S.origin].short}</text>
   </svg>`;
@@ -1112,7 +1485,7 @@ function drawMatrix() {
 function drawEntry() {
   const cc = [...new Set([GEO[S.dest].cc, ...(isOJ() ? [GEO[S.dest2].cc] : [])])];
   const name = { JP: '日本', KR: '韓國', CN: '香港', TH: '泰國', SG: '新加坡', VN: '越南', UK: '英國', FR: '法國', DE: '德國', NL: '荷蘭', AT: '奧地利', US: '美國', CA: '加拿大', AU: '澳洲', NZ: '紐西蘭', GU: '關島' };
-  $('entry').innerHTML = cc.map(c => `<div class="en"><b>${name[c]}</b><span>${ENTRY[c]}</span></div>`).join('')
+  $('entry').innerHTML = cc.map(c => ENTRY[c] ? `<div class="en"><b>${name[c] || DEST[S.dest].cty}</b><span>${ENTRY[c]}</span></div>` : `<div class="en"><b>${DEST[S.dest].cty}</b><span>本頁尚未整理此國家的入境規定，請以外交部領事事務局的「簽證及入境須知」為準。</span></div>`).join('')
     + `<div class="en"><b>所有目的地</b><span>護照效期建議 6 個月以上；規定隨時可能調整，出發前請以外交部領事事務局公告為準。</span></div><button class="btn o" data-act="boca">開啟外交部領事事務局</button>`;
 }
 function drawRecs() {
@@ -1131,6 +1504,8 @@ function drawRecs() {
 }
 function renderSearch() {
   syncForm();
+  if (!DEST[S.dest]) return renderCustom();
+  $('searchBody').classList.remove('hidden'); $('customBox').classList.add('hidden');
   const list = rows();
   drawPass(list); drawMap(); drawAlert(list); drawTimeline(list); drawBoard(list); drawDock(list); drawCompare(); drawEntry(); drawRecs(); drawMatrix(); drawCal(); drawYear(); save();
 }
@@ -1143,21 +1518,27 @@ function setDates(dep, ret) {
 /* ---------- 預算頁 ---------- */
 function windowDays() {
   const w = $('bWhen').value, out = [];
-  if (w === 'all') { for (let i = 7; i < 372; i++) out.push(addDays(T, i)); }
+  if (w === 'all') { for (let i = 7; i < 372; i += S.bMode === 'dest' ? 2 : 1) out.push(addDays(T, i)); }
   else { const [y, m] = w.split('-').map(Number), n = new Date(y, m, 0).getDate(); for (let d = 1; d <= n; d++) { const s = `${y}-${pad2(m)}-${pad2(d)}`; if (s > T) out.push(s); } }
   return out;
 }
+const scanCache = {};
 function scan(origin, dest, days, stayN, direct) {
+  const ck = [origin, dest, days[0], days.length, days[days.length - 1], stayN, direct, T].join('|');
+  if (scanCache[ck]) return scanCache[ck];
+  return scanCache[ck] = scanRaw(origin, dest, days, stayN, direct);
+}
+function scanRaw(origin, dest, days, stayN, direct) {
   let best = null; const all = [];
   days.forEach(d => { const b = bestQuote({ origin, dest, dep: d, ret: addDays(d, stayN - 1), cabin: 'eco' }, direct); if (b) { all.push({ d, ...b }); if (!best || b.p.lo < best.p.lo) best = { d, ...b }; } });
   return { best, all };
 }
 let bTimer;
-const runBudgetSoon = () => { clearTimeout(bTimer); bTimer = setTimeout(renderBudget, 120); };
+const runBudgetSoon = () => { clearTimeout(bTimer); $('bHead').textContent = '計算中…'; bTimer = setTimeout(renderBudget, 120); };
 function bCard(item, over) {
   const D = DEST[item.code], b = item.best, gap = S.bAmt - b.p.lo, pct = Math.min(100, b.p.lo / S.bAmt * 100);
   return `<article class="card rc">
-   <div class="top2"><span>${REGIONS[D.reg]}・${D.cty}</span><span class="tag ${tagCls(b.p.season.type)}">${b.p.season.label}・${b.p.season.why}</span></div>
+   <div class="top2"><span>${REGIONS[D.grp]}・${D.cty}</span><span class="tag ${tagCls(b.p.season.type)}">${b.p.season.label}・${b.p.season.why}</span></div>
    <h3>${item.title}</h3>
    <div class="row"><span>建議日期</span><b class="num">${fmtMD(b.d)} – ${fmtMD(addDays(b.d, +$('bStay').value - 1))}</b></div>
    <div class="row"><span>建議方案</span><b>${AIR[b.opt.c][0]}${b.opt.direct ? '・直飛' : '・經' + b.opt.via}</b></div>
@@ -1174,11 +1555,11 @@ function renderBudget() {
   $('regChips').classList.toggle('hidden', S.bMode !== 'dest');
   $('bRange').value = Math.min(80000, Math.max(5000, S.bAmt)); $('bNum').value = S.bAmt;
   const origin = $('bOrigin').value, stayN = +$('bStay').value, direct = $('bPref').value === 'direct', days = windowDays();
-  $('bDest').innerHTML = destOptions($('bDest').value || S.dest, origin);
+  $('bDest').innerHTML = destOptions($('bDest').value || (DEST[S.dest] ? S.dest : 'TYO'), origin);
   if (!routeOptions(origin, $('bDest').value).length) $('bDest').value = 'TYO';
   const alertEl = $('bAlert'), head = $('bHead'), res = $('bRes');
   if (S.bMode === 'dest') {
-    const items = Object.keys(DEST).filter(c => (S.bReg < 0 || DEST[c].reg === S.bReg) && routeOptions(origin, c).length)
+    const items = Object.keys(DEST).filter(c => (S.bReg < 0 || DEST[c].grp === S.bReg) && routeOptions(origin, c).length)
       .map(c => ({ code: c, title: `${DEST[c].city} <small>${c}</small>`, best: scan(origin, c, days, stayN, direct).best })).filter(x => x.best)
       .sort((a, b) => a.best.p.lo - b.best.p.lo);
     const ok = items.filter(x => x.best.p.lo <= S.bAmt);
@@ -1213,6 +1594,7 @@ function renderBudget() {
 /* ---------- 連假頁 ---------- */
 function hp(a, b) {
   if (a <= T) return '已過';
+  if (!DEST[S.dest]) return '比價 →';
   const x = bestQuote({ origin: S.origin, dest: S.dest, dep: a, ret: b, cabin: S.cabin, outSlot: 'any', retSlot: 'any' }, S.pref === 'direct');
   return x ? '約 ' + (x.p.lo / 1000).toFixed(1) + 'k →' : '比價 →';
 }
@@ -1220,7 +1602,7 @@ function renderHoliday(y) {
   $('hYear').value = y;
   $('hTitle').textContent = `${y} 年全年放假一覽`;
   $('hHero').textContent = `${y} 年連假怎麼請最划算`;
-  $('hSrc').dataset.d = 1; $('hSrc').textContent = (VERIFIED[y] ? `✓ ${VERIFIED[y]}` : (y <= 2026 ? '依現行條例推算' : '依現行條例推算；正式放假日以人事行政總處公告為準')) + `・右側價格為${ORIGINS[S.origin].short}來回${DEST[S.dest].city}的每人參考估價`;
+  $('hSrc').dataset.d = 1; $('hSrc').textContent = (VERIFIED[y] ? `✓ ${VERIFIED[y]}` : (y <= 2026 ? '依現行條例推算' : '依現行條例推算；正式放假日以人事行政總處公告為準')) + (DEST[S.dest] ? `・右側價格為${ORIGINS[S.origin].short}來回${DEST[S.dest].city}的每人參考估價` : '');
   let s = '<span class="na"></span>' + Array.from({ length: 31 }, (_, i) => `<em style="text-align:center">${(i + 1) % 5 === 0 || i === 0 ? i + 1 : ''}</em>`).join('');
   for (let m = 1; m <= 12; m++) {
     s += `<em>${m}月</em>`;
@@ -1253,6 +1635,7 @@ function tab(t) {
   save(); window.scrollTo({ top: 0 });
 }
 document.addEventListener('click', e => {
+  const pk = e.target.closest('[data-pick]'); if (pk) return pickDest(pk.dataset.pick);
   const dot = e.target.closest('[data-dot]'); if (dot && dot.dataset.dot) { S.dest = dot.dataset.dot; S.sel = ''; return renderSearch(); }
   const row = e.target.closest('[data-row]'); if (row && !e.target.closest('a,button')) { S.sel = row.dataset.row; renderSearch(); $('tlTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (e.target.id === 'sheet') return closeSheet();
@@ -1288,7 +1671,16 @@ document.addEventListener('click', e => {
   if (a === 'hol') { S.trip = 'rt'; setDates(ds.s, ds.e); tab('search'); toast(`已套用${ds.t}：${fmtMD(ds.s)} – ${fmtMD(ds.e)}`); }
 });
 $('origin').addEventListener('change', e => { S.origin = e.target.value; S.sel = ''; renderSearch(); });
-$('dest').addEventListener('change', e => { S.dest = e.target.value; S.sel = ''; renderSearch(); });
+$('destQ').addEventListener('focus', e => { e.target.select(); openCombo(); });
+$('destQ').addEventListener('input', () => { $('destList').innerHTML = comboItems($('destQ').value); $('destList').classList.remove('hidden'); comboIdx = -1; });
+$('destQ').addEventListener('blur', () => setTimeout(() => { closeCombo(); $('destQ').value = destLabel(S.dest); }, 160));
+$('destList').addEventListener('mousedown', e => e.preventDefault());
+$('destQ').addEventListener('keydown', e => {
+  const opts = [...$('destList').querySelectorAll('.copt:not(:disabled)')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!opts.length) return; comboIdx = (comboIdx + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length; opts.forEach((o, i) => o.classList.toggle('act', i === comboIdx)); opts[comboIdx].scrollIntoView({ block: 'nearest' }); }
+  else if (e.key === 'Enter') { e.preventDefault(); const o = opts[comboIdx >= 0 ? comboIdx : 0]; if (o) pickDest(o.dataset.pick); }
+  else if (e.key === 'Escape') { closeCombo(); $('destQ').blur(); }
+});
 $('dest2').addEventListener('change', e => { S.dest2 = e.target.value; S.sel = ''; renderSearch(); });
 document.addEventListener('keydown', e => { const row = e.target.closest && e.target.closest('[data-row]'); if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); S.sel = row.dataset.row; renderSearch(); } });
 $('dep').addEventListener('change', e => { if (!e.target.value) return; const n = stay(); setDates(e.target.value, addDays(e.target.value, n - 1)); renderSearch(); });
