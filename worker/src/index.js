@@ -36,6 +36,28 @@ function baseParams(u) {
   return p;
 }
 
+function exploreParams(u) {
+  const g = k => (u.searchParams.get(k) || '').trim();
+  const p = { engine: 'google_travel_explore', hl: 'zh-tw', gl: 'tw', currency: 'TWD', departure_id: g('dep').toUpperCase(), travel_mode: '1' };
+  if (!IATA.test(p.departure_id)) return null;
+  if (g('arr')) { p.arrival_id = g('arr').toUpperCase(); if (!IATA.test(p.arrival_id)) return null; }
+  if (g('out')) { if (!DATE.test(g('out')) || (g('ret') && !DATE.test(g('ret')))) return null; p.outbound_date = g('out'); if (g('ret')) p.return_date = g('ret'); else p.type = '2'; }
+  else { const m = +g('month') || 0; if (m < 0 || m > 12) return null; p.month = String(m); const d = +g('dur') || 2; p.travel_duration = String(Math.min(3, Math.max(1, d))); }
+  if (g('stops') === '1') p.stops = '1';
+  if (g('cls') === 'biz') p.travel_class = '3';
+  return p;
+}
+function trimExplore(r) {
+  return {
+    destinations: (r.destinations || []).map(d => ({
+      name: d.name, country: d.country, code: d.destination_airport?.code || null, start: d.start_date || null, end: d.end_date || null,
+      price: d.flight_price ?? null, dur: d.flight_duration ?? null, stops: d.number_of_stops ?? null, airline: d.airline || '', al: d.airline_code || '',
+    })).filter(d => d.code && d.price),
+    flights: (r.flights || []).map(f => ({ from: f.departure_airport?.id, to: f.arrival_airport?.id, price: f.price ?? null, dur: f.duration ?? null, stops: f.number_of_stops ?? null, airline: f.airline || '', al: f.airline_code || '', cheapest: !!f.cheapest_flight })),
+    start: r.start_date || null, end: r.end_date || null,
+  };
+}
+
 const seg = s => ({
   from: s.departure_airport?.id, fromName: s.departure_airport?.name, dep: s.departure_airport?.time,
   to: s.arrival_airport?.id, toName: s.arrival_airport?.name, arr: s.arrival_airport?.time,
@@ -86,12 +108,12 @@ export default {
       const a = await r.json();
       return json({ left: a.total_searches_left ?? a.plan_searches_left ?? null, perMonth: a.searches_per_month ?? null, used: a.this_month_usage ?? null }, 200, cors);
     }
-    if (!['/search', '/return', '/booking'].includes(path)) return json({ error: '找不到這個功能' }, 404, cors);
+    if (!['/search', '/return', '/booking', '/explore'].includes(path)) return json({ error: '找不到這個功能' }, 404, cors);
 
-    const p = baseParams(u);
+    const p = path === '/explore' ? exploreParams(u) : baseParams(u);
     if (!p) return json({ error: '查詢參數不正確' }, 400, cors);
     const token = u.searchParams.get('token') || '';
-    if (path !== '/search' && (!token || token.length > 4000)) return json({ error: '缺少航班代碼' }, 400, cors);
+    if (['/return', '/booking'].includes(path) && (!token || token.length > 4000)) return json({ error: '缺少航班代碼' }, 400, cors);
     if (path === '/return') p.departure_token = token;
     if (path === '/booking') p.booking_token = token;
 
@@ -117,7 +139,7 @@ export default {
       const out = /run out|exceed|limit/i.test(msg) ? '本月免費查詢額度已用完，下個月會自動恢復' : /hasn't returned any results|no results/i.test(msg) ? '這組條件查不到航班' : '即時票價服務暫時無法回應';
       return json({ error: out, empty: /results/i.test(msg) }, /results/i.test(msg) ? 200 : 502, cors);
     }
-    const body = path === '/booking' ? trimBooking(data) : trimFlights(data);
+    const body = path === '/booking' ? trimBooking(data) : path === '/explore' ? trimExplore(data) : trimFlights(data);
     body.fetchedAt = new Date().toISOString();
     ctx.waitUntil(cache.put(cacheKey, new Response(JSON.stringify(body), { headers: { 'Cache-Control': `max-age=${CACHE_SECONDS}` } })));
     return json(body, 200, cors);
