@@ -101,9 +101,17 @@ export default {
     const hit = await cache.match(cacheKey);
     if (hit) { const body = await hit.json(); return json({ ...body, cached: true }, 200, cors); }
 
-    const r = await fetch(`${SERP}?${new URLSearchParams({ ...p, api_key: env.SERPAPI_KEY })}`);
+    // 多機場（如 NRT,HND）用逗號直接帶入，避免被編碼成 %2C 而查不到
+    const serp = q => fetch(`${SERP}?${new URLSearchParams({ ...q, api_key: env.SERPAPI_KEY }).toString().replace(/%2C/gi, ',')}`);
+    let r = await serp(p);
     let data;
     try { data = await r.json(); } catch { return json({ error: '即時票價服務暫時無法回應' }, 502, cors); }
+    // 多機場仍查不到時，退回各城市的主要機場再查一次
+    if (path === '/search' && data.error && /results/i.test(String(data.error)) && (p.arrival_id.includes(',') || p.departure_id.includes(','))) {
+      const q = { ...p, arrival_id: p.arrival_id.split(',')[0], departure_id: p.departure_id.split(',')[0] };
+      r = await serp(q);
+      try { data = await r.json(); } catch { return json({ error: '即時票價服務暫時無法回應' }, 502, cors); }
+    }
     if (!r.ok || data.error) {
       const msg = String(data.error || '');
       const out = /run out|exceed|limit/i.test(msg) ? '本月免費查詢額度已用完，下個月會自動恢復' : /hasn't returned any results|no results/i.test(msg) ? '這組條件查不到航班' : '即時票價服務暫時無法回應';
