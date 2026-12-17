@@ -270,7 +270,7 @@ button,select,input{font:inherit;color:inherit}
   <div class="ph"><div><h2 id="boardTitle">航班與即時票價</h2><p id="boardSub"></p></div>
    <div class="tools">
     <button type="button" class="chip" id="fBud" aria-pressed="false">僅預算內</button>
-    <select id="sort" aria-label="排序"><option value="smart">推薦（直飛優先）</option><option value="price">價格由低到高</option><option value="time">總航程最短</option></select>
+    <select id="sort" aria-label="排序"><option value="price">價格由低到高</option><option value="smart">直飛優先</option><option value="time">總航程最短</option></select>
     <button type="button" class="btn o" id="copyBtn">複製行程摘要</button>
    </div></div>
   <div class="card" id="liveBox"></div>
@@ -1228,7 +1228,7 @@ const COLORS = { CI: '#c8102e', BR: '#00704a', JX: '#8a6a3b', IT: '#f2a900', JL:
 const T = todayStr();
 const S = {
   tab: 'search', origin: 'TPE', dest: 'TYO', trip: 'rt', pref: 'all', pax: 1, cabin: 'eco', budget: null,
-  dep: addDays(T, 30), ret: addDays(T, 34), calY: 0, calM: 0, pick: 'dep', fBag: false, fBud: false, sort: 'smart',
+  dep: addDays(T, 30), ret: addDays(T, 34), calY: 0, calM: 0, pick: 'dep', fBag: false, fBud: false, sort: 'price',
   bMode: 'dest', bAmt: 20000, bReg: -1, outSlot: 'any', retSlot: 'any', sel: '', chd: 0, inf: 0, bag: false, dest2: '', favs: [],
 };
 try { const saved = JSON.parse(localStorage.getItem('twflight2') || '{}'); Object.assign(S, saved); } catch (e) {}
@@ -1236,6 +1236,7 @@ if (!SLOTS.some(s => s.id === S.outSlot)) S.outSlot = 'any'; if (!SLOTS.some(s =
 if (S.dep < addDays(T, 1)) { S.dep = addDays(T, 30); S.ret = addDays(T, 34); }
 if (!DEST[S.dest] && !/^[A-Z]{3}$/.test(S.dest || '')) S.dest = 'TYO';
 if (!Array.isArray(S.favs)) S.favs = [];
+if (!['price', 'time', 'smart'].includes(S.sort) || !localStorage.getItem('twsort2')) { S.sort = 'price'; try { localStorage.setItem('twsort2', '1'); } catch (e) {} }
 if (!['rt', 'ow', 'oj'].includes(S.trip)) S.trip = 'rt';
 if (!ORIGINS[S.origin]) S.origin = 'TPE';
 const save = () => { try { const { tab, origin, dest, trip, pref, pax, cabin, budget, dep, ret, bAmt, bReg, bMode, outSlot, retSlot, chd, inf, bag, dest2, favs } = S; localStorage.setItem('twflight2', JSON.stringify({ tab, origin, dest, trip, pref, pax, cabin, budget, dep, ret, bAmt, bReg, bMode, outSlot, retSlot, chd, inf, bag, dest2, favs })); } catch (e) {} };
@@ -1367,7 +1368,7 @@ async function liveGet(path, extra, base, force) {
   if (!force) { const hit = lcGet(k); if (hit) return hit; }
   const r = await fetch(`${LIVE.api}${path}?${qs}`);
   let j = {}; try { j = await r.json(); } catch (e) {}
-  if (j.empty) { const v = { flights: [], destinations: [], insights: null, fetchedAt: new Date().toISOString() }; lcSet(k, v); return v; }
+  if (j.empty) return { flights: [], destinations: [], insights: null, fetchedAt: new Date().toISOString() };
   if (!r.ok || j.error) throw new Error(j.error || '即時票價服務暫時無法回應');
   lcSet(k, j); return j;
 }
@@ -1386,7 +1387,7 @@ async function liveStep(kind, i, force) {
   try {
     if (kind === 'search') { const j = await liveGet('/search', null, null, force); if (LIVE.key === k) LIVE.out = j; }
     if (kind === 'out') {
-      LIVE.o = LIVE.list[i]; LIVE.ret = LIVE.book = LIVE.b = null;
+      LIVE.olist = LIVE.list; LIVE.oi = i; LIVE.o = LIVE.list[i]; LIVE.ret = LIVE.book = LIVE.b = null;
       if (hasRet() && LIVE.o.departure_token) LIVE.ret = await liveGet('/return', { token: LIVE.o.departure_token });
       else if (LIVE.o.booking_token) LIVE.book = await liveGet('/booking', { token: LIVE.o.booking_token });
     }
@@ -1455,7 +1456,7 @@ function drawLive() {
     if (out.insights && out.insights.range) body += `<div class="lmsg" style="padding:12px 20px">Google 航班判斷目前價格<b style="color:var(--ink)">${{ low: '偏低', typical: '正常', high: '偏高' }[out.insights.level] || '—'}</b>，這條航線常見價格 ${money(out.insights.range[0])} – ${money(out.insights.range[1])}</div>`;
     if (stage === 1) body += liveRows(out, 'out');
     if (stage >= 2) body += `<div class="lsel">${liveSelLine(LIVE.o, '去程')}<button class="chip" data-live="reout">改選去程</button></div>`;
-    if (stage === 2) body += LIVE.ret.flights.length ? liveRows(LIVE.ret, 'ret') : '<div class="lmsg">查不到可搭配的回程，請改選其他去程。</div>';
+    if (stage === 2) body += LIVE.ret.flights.length ? liveRows(LIVE.ret, 'ret') : '<div class="lmsg">Google 航班這次沒有回傳可搭配的回程。<button class="chip" data-live="retry">再查一次</button> 或改選其他去程。</div>';
     if (stage === 3 && LIVE.b) body += `<div class="lsel">${liveSelLine(LIVE.b, '回程')}<button class="chip" data-live="reret">改選回程</button></div>`;
     if (stage === 3) {
       const opts = LIVE.book.options.filter(o => o.price || o.total);
@@ -1872,6 +1873,7 @@ document.addEventListener('click', e => {
   const lv = e.target.closest('[data-live]'); if (lv) { const k = lv.dataset.live; if (k === 'reret') { LIVE.book = LIVE.b = null; return renderSearch(); }
     if (k === 'go') { $('liveSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (k === 'refresh') return liveStep('search', 0, true);
+    if (k === 'retry') { LIVE.list = LIVE.olist; return liveStep('out', LIVE.oi); }
     if (k === 'reout') { LIVE.ret = LIVE.book = LIVE.o = LIVE.b = null; return renderSearch(); } return liveStep(k, +lv.dataset.i); }
   const bkb = e.target.closest('[data-book]'); if (bkb) { const o = LIVE.bookSorted[+bkb.dataset.book]; const req = bkb.dataset.leg ? o[bkb.dataset.leg].req : o.req; if (req) postTo(req); return; }
   const ext = e.target.closest('[data-ext]'); if (ext) { openExt(ext.dataset.ext); return; }

@@ -128,11 +128,16 @@ export default {
     let r = await serp(p);
     let data;
     try { data = await r.json(); } catch { return json({ error: '即時票價服務暫時無法回應' }, 502, cors); }
-    // 多機場仍查不到時，退回各城市的主要機場再查一次
-    if (path === '/search' && data.error && /results/i.test(String(data.error)) && (p.arrival_id.includes(',') || p.departure_id.includes(','))) {
-      const q = { ...p, arrival_id: p.arrival_id.split(',')[0], departure_id: p.departure_id.split(',')[0] };
-      r = await serp(q);
-      try { data = await r.json(); } catch { return json({ error: '即時票價服務暫時無法回應' }, 502, cors); }
+    // Google 航班偶爾第一次回傳空結果：重試一次；多機場仍查不到時，改用各城市的主要機場
+    const isEmpty = d => d && d.error && /results/i.test(String(d.error));
+    if (path !== '/explore' && isEmpty(data)) {
+      const tries = [{ ...p, no_cache: 'true' }];
+      if (p.arrival_id.includes(',') || p.departure_id.includes(',')) tries.push({ ...p, no_cache: 'true', arrival_id: p.arrival_id.split(',')[0], departure_id: p.departure_id.split(',')[0] });
+      for (const q of tries) {
+        r = await serp(q);
+        try { data = await r.json(); } catch { return json({ error: '即時票價服務暫時無法回應' }, 502, cors); }
+        if (!isEmpty(data)) break;
+      }
     }
     if (!r.ok || data.error) {
       const msg = String(data.error || '');
