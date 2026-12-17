@@ -1,0 +1,7 @@
+name = "taiwan-flight-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://ozzie1228-rgb.github.io"

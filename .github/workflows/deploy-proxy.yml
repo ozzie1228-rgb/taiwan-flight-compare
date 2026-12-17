@@ -1,0 +1,64 @@
+name: 部署即時票價轉接程式
+
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/deploy-proxy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-proxy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: 檢查設定
+        id: check
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SERP: ${{ secrets.SERPAPI_KEY }}
+        run: |
+          missing=""
+          [ -z "$CF_TOKEN" ] && missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -z "$CF_ACCOUNT" ] && missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          [ -z "$SERP" ] && missing="$missing SERPAPI_KEY"
+          if [ -n "$missing" ]; then
+            echo "::warning::尚未設定 GitHub Secrets：$missing，略過部署。"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 部署到 Cloudflare Workers
+        id: deploy
+        if: steps.check.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: |
+            SERPAPI_KEY
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      - name: 把轉接網址寫進網站設定
+        if: steps.check.outputs.ready == 'true'
+        env:
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          if [ -z "$URL" ]; then echo "::error::部署成功但沒有取得網址，請到 Cloudflare 確認 workers.dev 子網域已建立。"; exit 1; fi
+          mkdir -p data
+          printf '{"proxy":"%s"}\n' "$URL" > data/api.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898579+github-actions[bot]@users.noreply.github.com"
+          git add data/api.json
+          if git diff --cached --quiet; then echo "網址未變動"; exit 0; fi
+          git commit -m "更新即時票價轉接網址"
+          git pull --rebase origin main
+          git push

@@ -199,9 +199,32 @@ button,select,input{font:inherit;color:inherit}
 .mtx button.est{color:var(--mute);font-weight:500}
 .mtx button.real{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--band) 45%,transparent)}
  </style>
- <section class="wrap sec">
-  <div class="ph"><div><h2>近期搜尋價格與真實航班</h2><p>來源：Aviasales 使用者近幾天實際搜尋到的票價快取，每天更新一次。航班是真的，但價格不是即時報價：最便宜的票常很快售完或漲價，點進平台看到的價格多半會比這裡高，請以結帳頁為準</p></div></div>
-  <div class="card" id="realBox"></div>
+ <style>
+.live-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.steps span{padding:5px 11px;border-radius:999px;background:var(--soft)}.steps span.on{background:var(--ink);color:var(--card);font-weight:700}.steps span.done{background:color-mix(in srgb,var(--low) 15%,transparent);color:#0b7c6f}
+.lbtn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer;min-height:48px}
+.lbtn:disabled{opacity:.5;cursor:default}
+.lnote{font-size:12.5px;color:var(--mute)}
+.lrow{display:grid;grid-template-columns:40px minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,.8fr) auto;gap:14px;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.lrow img{width:32px;height:32px;object-fit:contain}
+.lrow .t{font:700 19px/1.1 Outfit,sans-serif;white-space:nowrap}.lrow .t sup{font-size:11px;color:var(--acc)}
+.lrow .s{font-size:12.5px;color:var(--mute)}
+.lrow .p{font:700 20px Outfit,sans-serif;text-align:right;white-space:nowrap}
+.lrow.best .p{color:#0b7c6f}
+.lsel{background:color-mix(in srgb,var(--band) 6%,var(--card));border-top:1px solid var(--line);padding:12px 20px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.lsel b{font-family:Outfit,"Noto Sans TC"}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:14px 20px;border-top:1px solid var(--line)}
+.bk .n{font-weight:700}.bk .s{font-size:12.5px;color:var(--mute)}.bk .p{font:700 20px Outfit,sans-serif;white-space:nowrap}
+.lmsg{padding:22px 20px;font-size:14.5px;color:var(--mute)}
+.lmsg.err{color:#b8381f}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--band);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:820px){.lrow{grid-template-columns:32px minmax(0,1fr) auto}.lrow .c3{grid-column:2/-1}.lrow .c4{grid-column:2}.lrow .c5{grid-column:3;grid-row:1/3}.bk{grid-template-columns:minmax(0,1fr) auto}.bk .btn{grid-column:1/-1}}
+ </style>
+ <section class="wrap sec" id="liveSec">
+  <div class="ph"><div><h2>即時票價</h2><p>按下查詢時，直接向 Google 航班查當下價格；選好去程與回程後，列出航空官網與各訂票網站的即時報價，點選即前往該平台訂購</p></div></div>
+  <div class="card" id="liveBox"></div>
  </section>
  <section class="wrap sec">
   <div class="ph"><div><h2 id="tlTitle">行程時間軸</h2><p id="tlSub">依所選時段、航程與當地時差推算；點下方任一航空方案可切換</p></div></div>
@@ -312,11 +335,11 @@ button,select,input{font:inherit;color:inherit}
 @media(max-width:820px){.recs{grid-template-columns:minmax(0,1fr)}}
 </style>
  <section class="wrap sec">
-  <div class="ph"><div><h2>推薦出發日</h2><p id="recSub"></p></div></div>
+  <div class="ph"><div><h2>推薦出發日（趨勢估價）</h2><p id="recSub"></p></div></div>
   <div class="card panel recs" id="recs"></div>
  </section>
  <section class="wrap sec">
-  <div class="ph"><div><h2>前後 3 天價格比較</h2><p>綠色最便宜、藍色為目前選擇，點格子直接套用；有外框為近期搜尋價，≈ 為估價</p></div></div>
+  <div class="ph"><div><h2>前後 3 天價格比較（趨勢估價）</h2><p>綠色最便宜、藍色為目前選擇，點格子直接套用；≈ 為趨勢估價，僅供比較日期高低</p></div></div>
   <div class="card panel" style="overflow-x:auto"><div id="mtx" style="min-width:520px"></div></div>
  </section>
  <section class="wrap sec duo" style="margin-bottom:24px">
@@ -324,7 +347,7 @@ button,select,input{font:inherit;color:inherit}
    <div class="ph"><div><h2>票價月曆</h2><p id="calHint"></p></div>
     <div class="nav"><button class="icon" id="calPrev" aria-label="上個月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg></button><b id="calLbl" class="num" style="min-width:96px;text-align:center"></b><button class="icon" id="calNext" aria-label="下個月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
    <div class="cal" id="cal"></div>
-   <div class="legend"><span><i style="background:color-mix(in srgb,var(--low) 45%,var(--card))"></i>淡季</span><span><i style="background:color-mix(in srgb,var(--mid) 40%,var(--card))"></i>平季</span><span><i style="background:color-mix(in srgb,var(--high) 45%,var(--card))"></i>旺季</span><span><i style="background:var(--acc);border-radius:50%"></i>放假日</span><span>單位：千元；≈ 為估價，無符號為近期搜尋價</span></div>
+   <div class="legend"><span><i style="background:color-mix(in srgb,var(--low) 45%,var(--card))"></i>淡季</span><span><i style="background:color-mix(in srgb,var(--mid) 40%,var(--card))"></i>平季</span><span><i style="background:color-mix(in srgb,var(--high) 45%,var(--card))"></i>旺季</span><span><i style="background:var(--acc);border-radius:50%"></i>放假日</span><span>單位：千元；≈ 為依淡旺季推算的趨勢估價，實際價格請用上方「即時票價」查詢</span></div>
   </div>
   <div class="card panel">
    <div class="ph"><div><h2 id="yearTitle">年度走勢</h2><p>每月最便宜出發日的估價，點長條跳到該月</p></div></div>
@@ -1384,6 +1407,125 @@ function drawReal() {
   else if (near.length) box.innerHTML = `<div class="rhead2">這組日期最近沒有搜尋紀錄；以下是前後 3 天內的近期搜尋價</div>` + near.map(t => row(t, true)).join('');
   else box.innerHTML = `<div class="rnote">這組日期前後 3 天都沒有實際票價紀錄，以下列出估價，請以訂購平台為準。</div>`;
 }
+/* ---------- 即時票價（Cloudflare 轉接程式 → SerpApi Google 航班） ---------- */
+const LIVE = { api: null, quota: null, key: '', out: null, ret: null, book: null, o: null, b: null, busy: '', err: '', apiChecked: false };
+const MULTI = { TYO: 'NRT,HND', ICN: 'ICN,GMP', SHA: 'PVG,SHA', BJS: 'PEK,PKX', LHR: 'LHR,LGW', CDG: 'CDG,ORY', JFK: 'JFK,EWR', MIL: 'MXP,LIN', WAS: 'IAD,DCA' };
+const SLOT_H = { red: '0,5', am: '6,9', noon: '10,13', pm: '14,17', eve: '18,23' };
+async function loadApi() {
+  try { const r = await fetch('data/api.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); LIVE.api = (j.proxy || '').replace(/\/+$/, '') || null; } } catch (e) {}
+  LIVE.apiChecked = true;
+  if (LIVE.api) refreshQuota();
+  if (S.tab === 'search') drawLive();
+}
+async function refreshQuota() {
+  try { const r = await fetch(LIVE.api + '/quota'); if (r.ok) { LIVE.quota = await r.json(); if (S.tab === 'search') drawLive(); } } catch (e) {}
+}
+function liveParams() {
+  const arr = DEST[S.dest] ? (MULTI[S.dest] || GEO[S.dest].ez) : S.dest;
+  const p = { dep: S.origin, arr, out: S.dep, adults: S.pax, children: S.chd, infants: S.inf, cls: S.cabin };
+  if (hasRet()) p.ret = S.ret;
+  if (S.pref === 'direct') p.stops = '1';
+  if (SLOT_H[S.outSlot]) p.otimes = SLOT_H[S.outSlot];
+  if (hasRet() && SLOT_H[S.retSlot]) p.rtimes = SLOT_H[S.retSlot];
+  return p;
+}
+async function liveGet(path, extra) {
+  const qs = new URLSearchParams({ ...liveParams(), ...extra });
+  const r = await fetch(`${LIVE.api}${path}?${qs}`);
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok || j.error) throw new Error(j.error || '即時票價服務暫時無法回應');
+  return j;
+}
+async function liveStep(kind, i) {
+  LIVE.err = ''; LIVE.busy = kind; drawLive();
+  try {
+    if (kind === 'search') { LIVE.out = await liveGet('/search'); LIVE.ret = LIVE.book = LIVE.o = LIVE.b = null; LIVE.key = JSON.stringify(liveParams()); }
+    if (kind === 'out') {
+      LIVE.o = LIVE.out.flights[i]; LIVE.ret = LIVE.book = LIVE.b = null;
+      if (hasRet() && LIVE.o.departure_token) LIVE.ret = await liveGet('/return', { token: LIVE.o.departure_token });
+      else if (LIVE.o.booking_token) LIVE.book = await liveGet('/booking', { token: LIVE.o.booking_token });
+    }
+    if (kind === 'ret') { LIVE.b = LIVE.ret.flights[i]; LIVE.book = await liveGet('/booking', { token: LIVE.b.booking_token }); }
+  } catch (e) { LIVE.err = e.message; }
+  LIVE.busy = ''; refreshQuota(); renderSearch();
+  const sec = $('liveSec'); if (sec && kind !== 'search') sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function postTo(req) {
+  // Google 航班的訂購轉址需以 POST 送出，於新分頁開啟該平台
+  const f = document.createElement('form'); f.method = 'POST'; f.action = req.url; f.target = '_blank'; f.rel = 'noopener';
+  for (const [k, v] of new URLSearchParams(req.post || '')) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); }
+  document.body.appendChild(f); f.submit(); f.remove();
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tOf = s => String(s || '').slice(11, 16);
+const dOf = s => String(s || '').slice(0, 10);
+function liveLeg(x) {
+  const f = x.flights, a = f[0], z = f[f.length - 1], plus = diffDays(dOf(a.dep), dOf(z.arr));
+  const stops = x.layovers.length ? `轉機 ${x.layovers.length} 次（${x.layovers.map(l => `${esc(l.id)} ${Math.floor(l.dur / 60)}時${pad2(l.dur % 60)}分`).join('、')}）` : '直飛';
+  const al = [...new Set(f.map(s => s.airline))].map(esc).join('、');
+  return { a, z, plus, stops, al, nos: f.map(s => esc(s.no)).join('・') };
+}
+function liveRows(list, kind) {
+  const minP = Math.min(...list.flights.filter(x => x.price).map(x => x.price));
+  return list.flights.slice(0, 20).map((x, i) => {
+    const L = liveLeg(x);
+    return `<div class="lrow ${x.price === minP ? 'best' : ''}">
+     <div>${x.logo ? `<img src="${esc(x.logo)}" alt="" loading="lazy">` : ''}</div>
+     <div class="c2"><div class="t">${tOf(L.a.dep)} → ${tOf(L.z.arr)}${L.plus > 0 ? `<sup>+${L.plus}</sup>` : ''}</div><div class="s">${esc(L.a.from)} → ${esc(L.z.to)}・${Math.floor(x.dur / 60)} 小時 ${pad2(x.dur % 60)} 分</div></div>
+     <div class="c3"><div style="font-size:14px;font-weight:600">${L.al}</div><div class="s">${L.nos}・${L.stops}</div></div>
+     <div class="c4 p">${x.price ? money(x.price) : '—'}<div class="s" style="font-weight:400">${kind === 'out' && hasRet() ? '來回總價起' : hasRet() ? '來回總價' : '單程總價'}</div></div>
+     <div class="c5"><button class="btn" style="background:var(--band);color:#fff" data-live="${kind}" data-i="${i}">${kind === 'out' ? (hasRet() ? '選這班去程' : '比較各平台價格') : '選這班回程'}</button></div>
+    </div>`;
+  }).join('');
+}
+function liveSelLine(x, tag) { const L = liveLeg(x); return `<span class="tag t-mid">${tag}</span><b>${fmtMD(dOf(L.a.dep))} ${tOf(L.a.dep)} → ${tOf(L.z.arr)}${L.plus > 0 ? '<sup>+' + L.plus + '</sup>' : ''}</b><span>${L.al}・${L.nos}・${L.stops}</span>`; }
+function drawLive() {
+  const box = $('liveBox'); if (!box) return;
+  const st = $('fareStatus');
+  if (!LIVE.apiChecked) { box.innerHTML = '<div class="lmsg"><span class="spin"></span>讀取設定中…</div>'; return; }
+  if (!LIVE.api) {
+    st.textContent = '即時票價尚未啟用：目前價格為趨勢估價';
+    box.innerHTML = `<div class="lmsg">即時票價功能還在設定中，完成後這裡會出現「查詢即時票價」按鈕。在那之前，本頁價格都是依淡旺季推算的趨勢估價，不是可購買的價格；請按各方案的「選擇訂購通路」到旅行社查即時價格。</div>`;
+    return;
+  }
+  const q = LIVE.quota && LIVE.quota.left != null ? `本月剩餘 ${LIVE.quota.left} 次免費查詢` : '';
+  st.textContent = `即時票價已啟用${q ? '・' + q : ''}`;
+  if (isOJ()) { box.innerHTML = `<div class="lmsg">A 進 B 出行程暫不支援即時查詢，請按下方方案的「選擇訂購通路」到 Expedia 或雄獅查詢。</div>`; return; }
+  const stale = LIVE.out && LIVE.key !== JSON.stringify(liveParams());
+  const stage = !LIVE.out || stale ? 0 : LIVE.book ? 3 : LIVE.ret ? 2 : 1;
+  const steps = hasRet() ? ['查詢', '選去程', '選回程', '比較平台價格'] : ['查詢', '選航班', '', '比較平台價格'];
+  const head = `<div class="live-top"><div class="steps">${steps.map((s, i) => s ? `<span class="${i === stage ? 'on' : i < stage ? 'done' : ''}">${i + 1 > 2 && !hasRet() ? i : i + 1}. ${s}</span>` : '').join('')}</div>
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="lnote">${q || ''}${q ? '・' : ''}相同條件 30 分鐘內重查不扣額度</span><button class="lbtn" data-live="search" ${LIVE.busy ? 'disabled' : ''}>${LIVE.busy === 'search' ? '<span class="spin"></span>查詢中…' : stage ? '重新查詢' : '查詢即時票價'}</button></div></div>`;
+  let body = '';
+  if (LIVE.err) body += `<div class="lmsg err">${esc(LIVE.err)}</div>`;
+  if (stage === 0 && !LIVE.busy) body += `<div class="lmsg">${stale ? '查詢條件已變更，請按「重新查詢」取得新的即時票價。' : `會查詢 ${fmtMD(S.dep)}${hasRet() ? ' – ' + fmtMD(S.ret) : ''}、${whoTxt()}、${S.cabin === 'biz' ? '商務艙' : '經濟艙'}${S.pref === 'direct' ? '、僅直飛' : ''}${SLOT_H[S.outSlot] ? '、去程 ' + slotOf(S.outSlot).label : ''}${hasRet() && SLOT_H[S.retSlot] ? '、回程 ' + slotOf(S.retSlot).label : ''} 的當下價格。`}</div>`;
+  if (stage >= 1 && !stale) {
+    if (LIVE.out.insights && LIVE.out.insights.range) body += `<div class="lmsg" style="padding:12px 20px">Google 航班判斷目前價格<b style="color:var(--ink)">${{ low: '偏低', typical: '正常', high: '偏高' }[LIVE.out.insights.level] || '—'}</b>，這條航線常見價格 ${money(LIVE.out.insights.range[0])} – ${money(LIVE.out.insights.range[1])}</div>`;
+    if (stage === 1) body += LIVE.out.flights.length ? liveRows(LIVE.out, 'out') : '<div class="lmsg">這組條件查不到航班，請放寬時段或改為可轉機。</div>';
+    if (stage >= 2 || (stage === 3 && LIVE.o)) body += `<div class="lsel">${liveSelLine(LIVE.o, '去程')}<button class="chip" data-live="reout">改選去程</button></div>`;
+    if (stage === 2) body += LIVE.ret.flights.length ? liveRows(LIVE.ret, 'ret') : '<div class="lmsg">查不到可搭配的回程。</div>';
+    if (stage === 3 && LIVE.b) body += `<div class="lsel">${liveSelLine(LIVE.b, '回程')}<button class="chip" data-live="reret">改選回程</button></div>`;
+    if (stage === 3) {
+      const opts = LIVE.book.options.filter(o => o.price || o.total);
+      body += opts.length ? `<div class="lmsg" style="padding:12px 20px">以下是 Google 航班列出的各平台即時報價（${multi() ? '全部旅客總價' : '每人'}），點選後在新分頁開啟該平台完成訂購：</div>` + opts.sort((a, b) => (a.price || a.total) - (b.price || b.total)).map((o, i) => o.separate
+        ? `<div class="bk"><div><div class="n">分開購買兩張單程票</div><div class="s">去程 ${esc(o.out && o.out.with)} ${o.out && o.out.price ? money(o.out.price) : ''}・回程 ${esc(o.back && o.back.with)} ${o.back && o.back.price ? money(o.back.price) : ''}</div></div><div class="p">${money(o.total)}</div><div style="display:flex;gap:6px;flex-wrap:wrap">${o.out && o.out.req ? `<button class="btn o" data-book="${i}" data-leg="out">訂去程</button>` : ''}${o.back && o.back.req ? `<button class="btn o" data-book="${i}" data-leg="back">訂回程</button>` : ''}</div></div>`
+        : `<div class="bk"><div><div class="n">${esc(o.with)}${o.airline ? ' <span class="pill dir">航空官網</span>' : ''}</div><div class="s">${esc(o.title)}${o.bags && o.bags.length ? '・' + o.bags.map(esc).join('・') : ''}</div></div><div class="p">${money(o.price)}</div>${o.req ? `<button class="btn" style="background:var(--band);color:#fff" data-book="${i}">前往訂購</button>` : o.phone ? `<span class="s">電話訂購 ${esc(o.phone)}</span>` : ''}</div>`).join('')
+        : '<div class="lmsg">這個行程目前沒有可線上訂購的平台報價。</div>';
+      LIVE.bookSorted = opts;
+      if (LIVE.book.google) body += `<div class="lmsg" style="padding:12px 20px"><button class="chip" data-ext="${esc(LIVE.book.google)}">在 Google 航班開啟這個行程</button>　也可按下方任一方案的「選擇訂購通路」到台灣旅行社比價（價格以該平台為準）</div>`;
+    }
+  }
+  if (LIVE.busy && LIVE.busy !== 'search') body += '<div class="lmsg"><span class="spin"></span>查詢中…</div>';
+  box.innerHTML = head + body;
+}
+function liveItin() {
+  const o = LIVE.o, b = LIVE.b; if (!o || !(o.flights || []).length) return null;
+  const ms = (s, tz) => { const [d, t] = String(s).split(' '); const [y, m, dd] = d.split('-').map(Number); const [h, mi] = t.split(':').map(Number); return Date.UTC(y, m - 1, dd, h, mi) - tz * 3600000; };
+  const tzO = 8, tzD = DEST[S.dest] ? tzOf(S.dest, S.dep) : 8;
+  const opt = { c: '', direct: !o.layovers.length, via: '' };
+  const it = itinFromReal(q(), opt, ms(o.flights[0].dep, tzO), o.dur, b ? ms(b.flights[0].dep, DEST[S.dest] ? tzOf(S.dest, S.ret) : 8) : null, b ? b.dur : null);
+  return { it, A: [liveLeg(o).al + ' ' + liveLeg(o).nos, 'FSC'], opt: { direct: !o.layovers.length && (!b || !b.layovers.length), via: o.layovers.length ? `${o.layovers.length} 次轉機` : '' }, real: true };
+}
 function rows() {
   const qq = q(), D = DEST[S.dest];
   return optsFor(q()).map(opt => ({ opt, p: quote(qq, opt), A: AIR[opt.c], D, it: itinerary(qq, opt, S.outSlot, S.retSlot) }))
@@ -1397,9 +1539,11 @@ function drawPass(list) {
   $('heroSub').textContent = `${isOJ() ? stay() + ' 天 ' + (stay() - 1) + ' 夜・' : ''}${O.name}出發・${fmtMD(S.dep)}${hasRet() ? ' – ' + fmtMD(S.ret) : ''}・${whoTxt()}・${S.cabin === 'biz' ? '商務艙' : '經濟艙'}`;
   const st = $('passSeason'); st.className = 'tag ' + tagCls(se.type); st.textContent = `${se.label}・${se.why}`;
   if (!best) { $('passPrice').textContent = '—'; $('passRange').textContent = '此條件下沒有方案'; return; }
+  const lp = LIVE.out && LIVE.key === JSON.stringify(liveParams()) && LIVE.out.flights.length ? Math.min(...LIVE.out.flights.filter(x => x.price).map(x => x.price)) : null;
+  if (lp && isFinite(lp)) { $('passPriceLbl').textContent = `即時最低價（${multi() ? '全部旅客' : '每人'}${hasRet() ? '來回總價' : '單程'}・Google 航班）`; $('passPrice').textContent = money(lp); $('passRange').textContent = `查詢於 ${new Date(LIVE.out.fetchedAt).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}・選好航班後可比較各平台價格`; return; }
   const rx = realExact()[0];
   if (rx) { $('passPriceLbl').textContent = `近期搜尋最低價（${multi() ? '全部旅客合計' : '每人'}${hasRet() ? '來回總價' : '單程'}）`; $('passPrice').textContent = money(realTotal(rx)); $('passRange').textContent = `${alName(rx.al)} ${rx.al}${rx.fn}・${rx.tr || rx.rtr ? '轉機' : '直飛'}・近幾天有人搜尋到的價格，現在可能已漲價或售完`; return; }
-  $('passPriceLbl').textContent = `參考估價（${multi() ? '全部旅客合計' : '每人'}${hasRet() ? '來回' : '單程'}・查無實際票價）`;
+  $('passPriceLbl').textContent = `趨勢估價（${multi() ? '全部旅客合計' : '每人'}${hasRet() ? '來回' : '單程'}・非可購買價格）`;
   $('passPrice').textContent = money(best.p.lo * PM());
   $('passRange').textContent = `區間 ${money(best.p.lo * PM())} – ${money(best.p.hi * PM())}・${best.A[0]}${best.opt.direct ? '直飛' : '經' + best.opt.via}`;
 }
@@ -1433,8 +1577,8 @@ function pickRow(list) {
   return list.find(r => keyOf(r.opt) === S.sel) || list.slice().sort((a, b) => (b.opt.direct - a.opt.direct) || a.p.lo - b.p.lo)[0];
 }
 function drawTimeline(list) {
-  const rs = pickReal();
-  const r = rs ? { it: realItin(rs), A: [alName(rs.al) + ' ' + rs.al + rs.fn, AIR[rs.al] ? AIR[rs.al][1] : 'FSC'], opt: { ...realOpt(rs), via: rs.tr ? `${rs.tr} 次轉機` : '' }, real: true } : pickRow(list);
+  const rs = pickReal(), lv = (LIVE.o && (!hasRet() || LIVE.b) && LIVE.key === JSON.stringify(liveParams())) ? liveItin() : null;
+  const r = lv ? lv : rs ? { it: realItin(rs), A: [alName(rs.al) + ' ' + rs.al + rs.fn, AIR[rs.al] ? AIR[rs.al][1] : 'FSC'], opt: { ...realOpt(rs), via: rs.tr ? `${rs.tr} 次轉機` : '' }, real: true } : pickRow(list);
   if (!r) { $('tlHead').innerHTML = '<div style="grid-column:1/-1" class="k">此條件下沒有方案</div>'; $('legs').innerHTML = $('track').innerHTML = $('ticks').innerHTML = $('flags').innerHTML = ''; return; }
   const it = r.it, D = DEST[S.dest], rt = hasRet(), O = ORIGINS[S.origin];
   const dc = S.origin === 'TSA' ? (S.dest === 'TYO' ? 'HND' : 'GMP') : GEO[S.dest].ez, R = isOJ() ? DEST[S.dest2] : D, rc = isOJ() ? GEO[S.dest2].ez : dc;
@@ -1540,13 +1684,13 @@ function drawYear() {
 }
 function drawBoard(list) {
   const D = DEST[S.dest], pax = PM(), rt = hasRet();
-  $('boardTitle').textContent = realExact().length ? `其他航空公司（估價參考）` : `${ORIGINS[S.origin].short} → ${D.city}：航空方案估價`;
+  $('boardTitle').textContent = `${ORIGINS[S.origin].short} → ${D.city}：各航空公司趨勢估價`;
   let r = list.slice();
   if (S.fBud && S.budget) r = r.filter(x => x.p.lo <= S.budget);
   const tt = x => x.it.outDur + (x.it.retDur || 0);
   r.sort((a, b) => S.sort === 'price' ? a.p.lo - b.p.lo : S.sort === 'time' ? tt(a) - tt(b) || a.p.lo - b.p.lo : S.sort === 'free' ? (b.it.free || 0) - (a.it.free || 0) || a.p.lo - b.p.lo : (b.opt.direct - a.opt.direct) || a.p.lo - b.p.lo);
   const minLo = Math.min(...list.map(x => x.p.lo)), cur = pickRow(list);
-  $('boardSub').textContent = `估價為模型推算、非即時票價，實際價格以訂購平台為準・${r.length} 個方案・${rt ? '來回' : '單程'}含稅參考區間${multi() ? '（全部旅客合計，兒童以約 75%、嬰兒約 10% 估）' : '（每人）'}${S.bag ? '・已含低成本航空行李費' : ''}・時刻依所選時段推算，點選方案可更新時間軸`;
+  $('boardSub').textContent = `估價為模型推算、非即時票價，要看可購買的價格請用上方「即時票價」・${r.length} 個方案・${rt ? '來回' : '單程'}含稅參考區間${multi() ? '（全部旅客合計，兒童以約 75%、嬰兒約 10% 估）' : '（每人）'}${S.bag ? '・已含低成本航空行李費' : ''}・時刻依所選時段推算，點選方案可更新時間軸`;
   if (!r.length) { $('opts').innerHTML = `<div class="empty">沒有符合條件的方案。<br><button class="btn o" data-act="clearf" style="margin-top:12px">清除篩選</button></div>`; return; }
   const dc = S.origin === 'TSA' ? (S.dest === 'TYO' ? 'HND' : 'GMP') : GEO[S.dest].ez;
   $('opts').innerHTML = r.map(x => {
@@ -1566,6 +1710,9 @@ function drawBoard(list) {
   }).join('');
 }
 function drawDock(list) {
+  const lp = LIVE.out && LIVE.key === JSON.stringify(liveParams()) && LIVE.out.flights.length ? Math.min(...LIVE.out.flights.filter(x => x.price).map(x => x.price)) : null;
+  if (lp && isFinite(lp)) { $('dockLbl').textContent = '即時最低價・Google 航班'; $('dockPrice').textContent = money(lp); $('dockBtn').dataset.k = ''; $('dockBtn').dataset.live = 'go'; $('dockBtn').textContent = '比較各平台價格'; return; }
+  delete $('dockBtn').dataset.live; $('dockBtn').textContent = LIVE.api ? '查詢即時票價' : '選擇訂購通路'; if (LIVE.api) $('dockBtn').dataset.live = 'go';
   const rx = realExact()[0];
   if (rx) { $('dockLbl').textContent = `${alName(rx.al)}・近期搜尋價`; $('dockPrice').textContent = money(realTotal(rx)); $('dockBtn').dataset.k = rx.al; $('dockBtn').dataset.real = '1'; return; }
   $('dockBtn').dataset.real = '';
@@ -1664,9 +1811,8 @@ function renderSearch() {
   syncForm();
   if (!DEST[S.dest]) return renderCustom();
   $('searchBody').classList.remove('hidden'); $('customBox').classList.add('hidden');
-  ensureRoute();
   const list = rows();
-  drawPass(list); drawMap(); drawAlert(list); drawReal(); drawTimeline(list); drawBoard(list); drawDock(list); drawCompare(); drawEntry(); drawRecs(); drawMatrix(); drawCal(); drawYear(); save();
+  drawPass(list); drawMap(); drawAlert(list); drawLive(); drawTimeline(list); drawBoard(list); drawDock(list); drawCompare(); drawEntry(); drawRecs(); drawMatrix(); drawCal(); drawYear(); save();
 }
 function setDates(dep, ret) {
   S.dep = dep < addDays(T, 1) ? addDays(T, 1) : dep;
@@ -1799,6 +1945,10 @@ document.addEventListener('click', e => {
   const dot = e.target.closest('[data-dot]'); if (dot && dot.dataset.dot) { S.dest = dot.dataset.dot; S.sel = ''; return renderSearch(); }
   const row = e.target.closest('[data-row]'); if (row && !e.target.closest('a,button')) { S.sel = row.dataset.row; renderSearch(); $('tlTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (e.target.id === 'sheet') return closeSheet();
+  const lv = e.target.closest('[data-live]'); if (lv) { const k = lv.dataset.live; if (k === 'reret') { LIVE.book = LIVE.b = null; return renderSearch(); }
+    if (k === 'go') { $('liveSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (k === 'reout') { LIVE.ret = LIVE.book = LIVE.o = LIVE.b = null; return renderSearch(); } return liveStep(k, +lv.dataset.i); }
+  const bkb = e.target.closest('[data-book]'); if (bkb) { const o = LIVE.bookSorted[+bkb.dataset.book]; const req = bkb.dataset.leg ? o[bkb.dataset.leg].req : o.req; if (req) postTo(req); return; }
   const ext = e.target.closest('[data-ext]'); if (ext) { openExt(ext.dataset.ext); return; }
   const rr = e.target.closest('[data-real]'); if (rr && rr.dataset.real.startsWith('r') && !e.target.closest('button')) { S.sel = rr.dataset.real; renderSearch(); $('tlTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const go = e.target.closest('[data-go]'); if (go) { openExt(GO[+go.dataset.go]); setTimeout(closeSheet, 200); return; }
@@ -1877,6 +2027,6 @@ $('hYear').addEventListener('change', e => renderHoliday(+e.target.value));
 
 fillStatic();
 setDates(S.dep, S.ret);
-loadFareIndex();
+loadApi();
 tab(['search', 'budget', 'holiday'].includes(S.tab) ? S.tab : 'search');
 }</script></body></html>

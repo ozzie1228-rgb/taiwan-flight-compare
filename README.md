@@ -1,16 +1,16 @@
 # 台灣出發航程規劃
 
-靜態網站（GitHub Pages）。價格分兩種，網頁上都有標示：
+靜態網站（GitHub Pages）＋一支 Cloudflare Worker（即時票價轉接程式）。
 
-- **近期搜尋價**：GitHub Actions 每天（台灣時間 02:17）透過 Travelpayouts／Aviasales Data API 抓取「使用者近幾天實際搜尋到的票價快取」，存在 `data/fares/`。航班與起降時間是真的，但價格不是即時報價：最便宜的票常很快售完或漲價，點進平台看到的價格多半較高。
-- **估價**：查不到實際票價的航線或日期，才以模型估算，並標「≈」或「估價」。
+- **即時票價**：使用者按「查詢即時票價」時，網站經由 `worker/`（Cloudflare Worker）向 SerpApi 的 Google 航班 API 查詢當下價格；選好去程與回程後列出航空官網與各訂票網站的即時報價，點選即前往該平台。金鑰只存在 Cloudflare，不會出現在網頁上。同一組條件 30 分鐘內重查會使用快取，不扣額度。
+- **趨勢估價**：月曆、年度走勢、推薦出發日、前後 3 天比較表，是依淡旺季與連假推算的估價（標「≈」），只用來比較日期高低，不是可購買價格。
 
-## 啟用實際票價（一次性設定）
+## 需要的 GitHub Secrets
 
-1. 到 travelpayouts.com 免費註冊，加入 Aviasales 計畫，在個人資料的 API token 區取得權杖。
-2. 在本儲存庫 Settings → Secrets and variables → Actions → New repository secret，名稱填 `TRAVELPAYOUTS_TOKEN`，值貼上權杖。
-3. 到 Actions → 「更新實際票價」→ Run workflow 立即執行一次（之後每天自動更新）。
+| 名稱 | 用途 |
+|---|---|
+| `SERPAPI_KEY` | SerpApi 金鑰（免費方案每月 250 次） |
+| `CLOUDFLARE_API_TOKEN` | 讓 GitHub Actions 部署 Worker（範本：Edit Cloudflare Workers） |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 帳號 ID |
 
-## 為什麼旅行社的價格仍可能不同
-
-雄獅、易遊網、Trip.com 等各自用不同票種、手續費與當下艙位報價；快取票價也可能在 48 小時內變動。最準的是點「以此價格前往訂購」到結帳頁確認。
+設定好後，到 Actions →「部署即時票價轉接程式」→ Run workflow。部署成功會自動把 Worker 網址寫入 `data/api.json`，網站即啟用即時票價。
