@@ -1,0 +1,1119 @@
+{
+ "note": "由網頁的目的地清單產生；q 為 Aviasales 查詢用的城市代碼",
+ "origins": {
+  "TPE": [
+   {
+    "d": "TYO",
+    "q": "TYO"
+   },
+   {
+    "d": "OSA",
+    "q": "OSA"
+   },
+   {
+    "d": "CTS",
+    "q": "SPK"
+   },
+   {
+    "d": "OKA",
+    "q": "OKA"
+   },
+   {
+    "d": "NGO",
+    "q": "NGO"
+   },
+   {
+    "d": "FUK",
+    "q": "FUK"
+   },
+   {
+    "d": "SDJ",
+    "q": "SDJ"
+   },
+   {
+    "d": "HKD",
+    "q": "HKD"
+   },
+   {
+    "d": "AKJ",
+    "q": "AKJ"
+   },
+   {
+    "d": "AOJ",
+    "q": "AOJ"
+   },
+   {
+    "d": "AXT",
+    "q": "AXT"
+   },
+   {
+    "d": "HNA",
+    "q": "HNA"
+   },
+   {
+    "d": "FKS",
+    "q": "FKS"
+   },
+   {
+    "d": "KIJ",
+    "q": "KIJ"
+   },
+   {
+    "d": "IBR",
+    "q": "IBR"
+   },
+   {
+    "d": "KMQ",
+    "q": "KMQ"
+   },
+   {
+    "d": "TOY",
+    "q": "TOY"
+   },
+   {
+    "d": "FSZ",
+    "q": "FSZ"
+   },
+   {
+    "d": "UKB",
+    "q": "UKB"
+   },
+   {
+    "d": "OKJ",
+    "q": "OKJ"
+   },
+   {
+    "d": "HIJ",
+    "q": "HIJ"
+   },
+   {
+    "d": "YGJ",
+    "q": "YGJ"
+   },
+   {
+    "d": "TAK",
+    "q": "TAK"
+   },
+   {
+    "d": "MYJ",
+    "q": "MYJ"
+   },
+   {
+    "d": "KCZ",
+    "q": "KCZ"
+   },
+   {
+    "d": "KKJ",
+    "q": "KKJ"
+   },
+   {
+    "d": "HSG",
+    "q": "HSG"
+   },
+   {
+    "d": "NGS",
+    "q": "NGS"
+   },
+   {
+    "d": "KMJ",
+    "q": "KMJ"
+   },
+   {
+    "d": "OIT",
+    "q": "OIT"
+   },
+   {
+    "d": "KMI",
+    "q": "KMI"
+   },
+   {
+    "d": "KOJ",
+    "q": "KOJ"
+   },
+   {
+    "d": "SHI",
+    "q": "SHI"
+   },
+   {
+    "d": "ISG",
+    "q": "ISG"
+   },
+   {
+    "d": "ICN",
+    "q": "SEL"
+   },
+   {
+    "d": "PUS",
+    "q": "PUS"
+   },
+   {
+    "d": "CJU",
+    "q": "CJU"
+   },
+   {
+    "d": "TAE",
+    "q": "TAE"
+   },
+   {
+    "d": "CJJ",
+    "q": "CJJ"
+   },
+   {
+    "d": "MWX",
+    "q": "MWX"
+   },
+   {
+    "d": "HKG",
+    "q": "HKG"
+   },
+   {
+    "d": "MFM",
+    "q": "MFM"
+   },
+   {
+    "d": "SHA",
+    "q": "SHA"
+   },
+   {
+    "d": "BJS",
+    "q": "BJS"
+   },
+   {
+    "d": "CAN",
+    "q": "CAN"
+   },
+   {
+    "d": "SZX",
+    "q": "SZX"
+   },
+   {
+    "d": "XMN",
+    "q": "XMN"
+   },
+   {
+    "d": "FOC",
+    "q": "FOC"
+   },
+   {
+    "d": "HGH",
+    "q": "HGH"
+   },
+   {
+    "d": "NKG",
+    "q": "NKG"
+   },
+   {
+    "d": "CTU",
+    "q": "CTU"
+   },
+   {
+    "d": "CKG",
+    "q": "CKG"
+   },
+   {
+    "d": "WUH",
+    "q": "WUH"
+   },
+   {
+    "d": "XIY",
+    "q": "XIY"
+   },
+   {
+    "d": "TAO",
+    "q": "TAO"
+   },
+   {
+    "d": "TSN",
+    "q": "TSN"
+   },
+   {
+    "d": "KMG",
+    "q": "KMG"
+   },
+   {
+    "d": "CSX",
+    "q": "CSX"
+   },
+   {
+    "d": "DLC",
+    "q": "DLC"
+   },
+   {
+    "d": "HRB",
+    "q": "HRB"
+   },
+   {
+    "d": "BKK",
+    "q": "BKK"
+   },
+   {
+    "d": "CNX",
+    "q": "CNX"
+   },
+   {
+    "d": "HKT",
+    "q": "HKT"
+   },
+   {
+    "d": "KBV",
+    "q": "KBV"
+   },
+   {
+    "d": "HDY",
+    "q": "HDY"
+   },
+   {
+    "d": "USM",
+    "q": "USM"
+   },
+   {
+    "d": "SIN",
+    "q": "SIN"
+   },
+   {
+    "d": "KUL",
+    "q": "KUL"
+   },
+   {
+    "d": "PEN",
+    "q": "PEN"
+   },
+   {
+    "d": "BKI",
+    "q": "BKI"
+   },
+   {
+    "d": "LGK",
+    "q": "LGK"
+   },
+   {
+    "d": "JHB",
+    "q": "JHB"
+   },
+   {
+    "d": "SGN",
+    "q": "SGN"
+   },
+   {
+    "d": "HAN",
+    "q": "HAN"
+   },
+   {
+    "d": "DAD",
+    "q": "DAD"
+   },
+   {
+    "d": "CXR",
+    "q": "CXR"
+   },
+   {
+    "d": "PQC",
+    "q": "PQC"
+   },
+   {
+    "d": "HPH",
+    "q": "HPH"
+   },
+   {
+    "d": "MNL",
+    "q": "MNL"
+   },
+   {
+    "d": "CEB",
+    "q": "CEB"
+   },
+   {
+    "d": "CRK",
+    "q": "CRK"
+   },
+   {
+    "d": "MPH",
+    "q": "MPH"
+   },
+   {
+    "d": "PPS",
+    "q": "PPS"
+   },
+   {
+    "d": "DVO",
+    "q": "DVO"
+   },
+   {
+    "d": "DPS",
+    "q": "DPS"
+   },
+   {
+    "d": "CGK",
+    "q": "JKT"
+   },
+   {
+    "d": "SUB",
+    "q": "SUB"
+   },
+   {
+    "d": "JOG",
+    "q": "JOG"
+   },
+   {
+    "d": "LOP",
+    "q": "LOP"
+   },
+   {
+    "d": "PNH",
+    "q": "PNH"
+   },
+   {
+    "d": "REP",
+    "q": "REP"
+   },
+   {
+    "d": "RGN",
+    "q": "RGN"
+   },
+   {
+    "d": "VTE",
+    "q": "VTE"
+   },
+   {
+    "d": "BWN",
+    "q": "BWN"
+   },
+   {
+    "d": "ULN",
+    "q": "ULN"
+   },
+   {
+    "d": "MLE",
+    "q": "MLE"
+   },
+   {
+    "d": "DEL",
+    "q": "DEL"
+   },
+   {
+    "d": "BOM",
+    "q": "BOM"
+   },
+   {
+    "d": "BLR",
+    "q": "BLR"
+   },
+   {
+    "d": "MAA",
+    "q": "MAA"
+   },
+   {
+    "d": "CCU",
+    "q": "CCU"
+   },
+   {
+    "d": "KTM",
+    "q": "KTM"
+   },
+   {
+    "d": "CMB",
+    "q": "CMB"
+   },
+   {
+    "d": "DAC",
+    "q": "DAC"
+   },
+   {
+    "d": "DXB",
+    "q": "DXB"
+   },
+   {
+    "d": "AUH",
+    "q": "AUH"
+   },
+   {
+    "d": "DOH",
+    "q": "DOH"
+   },
+   {
+    "d": "IST",
+    "q": "IST"
+   },
+   {
+    "d": "LHR",
+    "q": "LON"
+   },
+   {
+    "d": "CDG",
+    "q": "PAR"
+   },
+   {
+    "d": "FRA",
+    "q": "FRA"
+   },
+   {
+    "d": "AMS",
+    "q": "AMS"
+   },
+   {
+    "d": "VIE",
+    "q": "VIE"
+   },
+   {
+    "d": "MUC",
+    "q": "MUC"
+   },
+   {
+    "d": "BER",
+    "q": "BER"
+   },
+   {
+    "d": "PRG",
+    "q": "PRG"
+   },
+   {
+    "d": "ROM",
+    "q": "ROM"
+   },
+   {
+    "d": "MIL",
+    "q": "MIL"
+   },
+   {
+    "d": "VCE",
+    "q": "VCE"
+   },
+   {
+    "d": "ZRH",
+    "q": "ZRH"
+   },
+   {
+    "d": "GVA",
+    "q": "GVA"
+   },
+   {
+    "d": "MAD",
+    "q": "MAD"
+   },
+   {
+    "d": "BCN",
+    "q": "BCN"
+   },
+   {
+    "d": "LIS",
+    "q": "LIS"
+   },
+   {
+    "d": "ATH",
+    "q": "ATH"
+   },
+   {
+    "d": "CPH",
+    "q": "CPH"
+   },
+   {
+    "d": "HEL",
+    "q": "HEL"
+   },
+   {
+    "d": "STO",
+    "q": "STO"
+   },
+   {
+    "d": "OSL",
+    "q": "OSL"
+   },
+   {
+    "d": "BRU",
+    "q": "BRU"
+   },
+   {
+    "d": "BUD",
+    "q": "BUD"
+   },
+   {
+    "d": "WAW",
+    "q": "WAW"
+   },
+   {
+    "d": "DUB",
+    "q": "DUB"
+   },
+   {
+    "d": "EDI",
+    "q": "EDI"
+   },
+   {
+    "d": "MAN",
+    "q": "MAN"
+   },
+   {
+    "d": "NCE",
+    "q": "NCE"
+   },
+   {
+    "d": "LAX",
+    "q": "LAX"
+   },
+   {
+    "d": "SFO",
+    "q": "SFO"
+   },
+   {
+    "d": "SEA",
+    "q": "SEA"
+   },
+   {
+    "d": "JFK",
+    "q": "NYC"
+   },
+   {
+    "d": "YVR",
+    "q": "YVR"
+   },
+   {
+    "d": "ONT",
+    "q": "ONT"
+   },
+   {
+    "d": "PHX",
+    "q": "PHX"
+   },
+   {
+    "d": "HOU",
+    "q": "HOU"
+   },
+   {
+    "d": "CHI",
+    "q": "CHI"
+   },
+   {
+    "d": "DFW",
+    "q": "DFW"
+   },
+   {
+    "d": "HNL",
+    "q": "HNL"
+   },
+   {
+    "d": "YYZ",
+    "q": "YTO"
+   },
+   {
+    "d": "BOS",
+    "q": "BOS"
+   },
+   {
+    "d": "WAS",
+    "q": "WAS"
+   },
+   {
+    "d": "LAS",
+    "q": "LAS"
+   },
+   {
+    "d": "ATL",
+    "q": "ATL"
+   },
+   {
+    "d": "MIA",
+    "q": "MIA"
+   },
+   {
+    "d": "YYC",
+    "q": "YYC"
+   },
+   {
+    "d": "YUL",
+    "q": "YMQ"
+   },
+   {
+    "d": "MEX",
+    "q": "MEX"
+   },
+   {
+    "d": "CUN",
+    "q": "CUN"
+   },
+   {
+    "d": "SAO",
+    "q": "SAO"
+   },
+   {
+    "d": "BUE",
+    "q": "BUE"
+   },
+   {
+    "d": "LIM",
+    "q": "LIM"
+   },
+   {
+    "d": "BOG",
+    "q": "BOG"
+   },
+   {
+    "d": "SYD",
+    "q": "SYD"
+   },
+   {
+    "d": "MEL",
+    "q": "MEL"
+   },
+   {
+    "d": "BNE",
+    "q": "BNE"
+   },
+   {
+    "d": "PER",
+    "q": "PER"
+   },
+   {
+    "d": "ADL",
+    "q": "ADL"
+   },
+   {
+    "d": "OOL",
+    "q": "OOL"
+   },
+   {
+    "d": "CNS",
+    "q": "CNS"
+   },
+   {
+    "d": "AKL",
+    "q": "AKL"
+   },
+   {
+    "d": "CHC",
+    "q": "CHC"
+   },
+   {
+    "d": "ZQN",
+    "q": "ZQN"
+   },
+   {
+    "d": "GUM",
+    "q": "GUM"
+   },
+   {
+    "d": "SPN",
+    "q": "SPN"
+   },
+   {
+    "d": "ROR",
+    "q": "ROR"
+   },
+   {
+    "d": "NAN",
+    "q": "NAN"
+   },
+   {
+    "d": "JNB",
+    "q": "JNB"
+   },
+   {
+    "d": "CPT",
+    "q": "CPT"
+   },
+   {
+    "d": "CAI",
+    "q": "CAI"
+   },
+   {
+    "d": "NBO",
+    "q": "NBO"
+   }
+  ],
+  "KHH": [
+   {
+    "d": "TYO",
+    "q": "TYO"
+   },
+   {
+    "d": "OSA",
+    "q": "OSA"
+   },
+   {
+    "d": "CTS",
+    "q": "SPK"
+   },
+   {
+    "d": "OKA",
+    "q": "OKA"
+   },
+   {
+    "d": "NGO",
+    "q": "NGO"
+   },
+   {
+    "d": "FUK",
+    "q": "FUK"
+   },
+   {
+    "d": "ICN",
+    "q": "SEL"
+   },
+   {
+    "d": "PUS",
+    "q": "PUS"
+   },
+   {
+    "d": "HKG",
+    "q": "HKG"
+   },
+   {
+    "d": "MFM",
+    "q": "MFM"
+   },
+   {
+    "d": "SHA",
+    "q": "SHA"
+   },
+   {
+    "d": "BKK",
+    "q": "BKK"
+   },
+   {
+    "d": "CNX",
+    "q": "CNX"
+   },
+   {
+    "d": "HKT",
+    "q": "HKT"
+   },
+   {
+    "d": "SIN",
+    "q": "SIN"
+   },
+   {
+    "d": "KUL",
+    "q": "KUL"
+   },
+   {
+    "d": "SGN",
+    "q": "SGN"
+   },
+   {
+    "d": "HAN",
+    "q": "HAN"
+   },
+   {
+    "d": "DAD",
+    "q": "DAD"
+   },
+   {
+    "d": "MNL",
+    "q": "MNL"
+   },
+   {
+    "d": "CEB",
+    "q": "CEB"
+   },
+   {
+    "d": "DPS",
+    "q": "DPS"
+   },
+   {
+    "d": "MLE",
+    "q": "MLE"
+   },
+   {
+    "d": "DXB",
+    "q": "DXB"
+   },
+   {
+    "d": "IST",
+    "q": "IST"
+   },
+   {
+    "d": "LHR",
+    "q": "LON"
+   },
+   {
+    "d": "CDG",
+    "q": "PAR"
+   },
+   {
+    "d": "FRA",
+    "q": "FRA"
+   },
+   {
+    "d": "AMS",
+    "q": "AMS"
+   },
+   {
+    "d": "VIE",
+    "q": "VIE"
+   },
+   {
+    "d": "MUC",
+    "q": "MUC"
+   },
+   {
+    "d": "PRG",
+    "q": "PRG"
+   },
+   {
+    "d": "ROM",
+    "q": "ROM"
+   },
+   {
+    "d": "ZRH",
+    "q": "ZRH"
+   },
+   {
+    "d": "BCN",
+    "q": "BCN"
+   },
+   {
+    "d": "LAX",
+    "q": "LAX"
+   },
+   {
+    "d": "SFO",
+    "q": "SFO"
+   },
+   {
+    "d": "SEA",
+    "q": "SEA"
+   },
+   {
+    "d": "JFK",
+    "q": "NYC"
+   },
+   {
+    "d": "YVR",
+    "q": "YVR"
+   },
+   {
+    "d": "ONT",
+    "q": "ONT"
+   },
+   {
+    "d": "PHX",
+    "q": "PHX"
+   },
+   {
+    "d": "HNL",
+    "q": "HNL"
+   },
+   {
+    "d": "SYD",
+    "q": "SYD"
+   },
+   {
+    "d": "MEL",
+    "q": "MEL"
+   },
+   {
+    "d": "BNE",
+    "q": "BNE"
+   },
+   {
+    "d": "PER",
+    "q": "PER"
+   },
+   {
+    "d": "AKL",
+    "q": "AKL"
+   },
+   {
+    "d": "GUM",
+    "q": "GUM"
+   }
+  ],
+  "RMQ": [
+   {
+    "d": "TYO",
+    "q": "TYO"
+   },
+   {
+    "d": "OSA",
+    "q": "OSA"
+   },
+   {
+    "d": "CTS",
+    "q": "SPK"
+   },
+   {
+    "d": "OKA",
+    "q": "OKA"
+   },
+   {
+    "d": "NGO",
+    "q": "NGO"
+   },
+   {
+    "d": "FUK",
+    "q": "FUK"
+   },
+   {
+    "d": "ICN",
+    "q": "SEL"
+   },
+   {
+    "d": "PUS",
+    "q": "PUS"
+   },
+   {
+    "d": "HKG",
+    "q": "HKG"
+   },
+   {
+    "d": "MFM",
+    "q": "MFM"
+   },
+   {
+    "d": "SHA",
+    "q": "SHA"
+   },
+   {
+    "d": "BKK",
+    "q": "BKK"
+   },
+   {
+    "d": "CNX",
+    "q": "CNX"
+   },
+   {
+    "d": "HKT",
+    "q": "HKT"
+   },
+   {
+    "d": "SIN",
+    "q": "SIN"
+   },
+   {
+    "d": "KUL",
+    "q": "KUL"
+   },
+   {
+    "d": "SGN",
+    "q": "SGN"
+   },
+   {
+    "d": "HAN",
+    "q": "HAN"
+   },
+   {
+    "d": "DAD",
+    "q": "DAD"
+   },
+   {
+    "d": "MNL",
+    "q": "MNL"
+   },
+   {
+    "d": "CEB",
+    "q": "CEB"
+   },
+   {
+    "d": "DPS",
+    "q": "DPS"
+   },
+   {
+    "d": "MLE",
+    "q": "MLE"
+   },
+   {
+    "d": "DXB",
+    "q": "DXB"
+   },
+   {
+    "d": "IST",
+    "q": "IST"
+   },
+   {
+    "d": "LHR",
+    "q": "LON"
+   },
+   {
+    "d": "CDG",
+    "q": "PAR"
+   },
+   {
+    "d": "FRA",
+    "q": "FRA"
+   },
+   {
+    "d": "AMS",
+    "q": "AMS"
+   },
+   {
+    "d": "VIE",
+    "q": "VIE"
+   },
+   {
+    "d": "MUC",
+    "q": "MUC"
+   },
+   {
+    "d": "PRG",
+    "q": "PRG"
+   },
+   {
+    "d": "ROM",
+    "q": "ROM"
+   },
+   {
+    "d": "ZRH",
+    "q": "ZRH"
+   },
+   {
+    "d": "BCN",
+    "q": "BCN"
+   },
+   {
+    "d": "LAX",
+    "q": "LAX"
+   },
+   {
+    "d": "SFO",
+    "q": "SFO"
+   },
+   {
+    "d": "SEA",
+    "q": "SEA"
+   },
+   {
+    "d": "JFK",
+    "q": "NYC"
+   },
+   {
+    "d": "YVR",
+    "q": "YVR"
+   },
+   {
+    "d": "ONT",
+    "q": "ONT"
+   },
+   {
+    "d": "PHX",
+    "q": "PHX"
+   },
+   {
+    "d": "HNL",
+    "q": "HNL"
+   },
+   {
+    "d": "SYD",
+    "q": "SYD"
+   },
+   {
+    "d": "MEL",
+    "q": "MEL"
+   },
+   {
+    "d": "BNE",
+    "q": "BNE"
+   },
+   {
+    "d": "PER",
+    "q": "PER"
+   },
+   {
+    "d": "AKL",
+    "q": "AKL"
+   },
+   {
+    "d": "GUM",
+    "q": "GUM"
+   }
+  ]
+ }
+}
