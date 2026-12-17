@@ -137,7 +137,7 @@ export default {
     if (!r.ok || data.error) {
       const msg = String(data.error || '');
       const out = /run out|exceed|limit/i.test(msg) ? '本月免費查詢額度已用完，下個月會自動恢復' : /hasn't returned any results|no results/i.test(msg) ? '這組條件查不到航班' : '即時票價服務暫時無法回應';
-      return json({ error: out, empty: /results/i.test(msg) }, /results/i.test(msg) ? 200 : 502, cors);
+      return json({ error: out, detail: msg.slice(0, 200), empty: /results/i.test(msg) }, /results/i.test(msg) ? 200 : 502, cors);
     }
     const body = path === '/booking' ? trimBooking(data) : path === '/explore' ? trimExplore(data) : trimFlights(data);
     body.fetchedAt = new Date().toISOString();
