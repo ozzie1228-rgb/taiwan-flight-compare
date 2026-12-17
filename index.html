@@ -1398,7 +1398,7 @@ function drawPass(list) {
   const st = $('passSeason'); st.className = 'tag ' + tagCls(se.type); st.textContent = `${se.label}・${se.why}`;
   if (!best) { $('passPrice').textContent = '—'; $('passRange').textContent = '此條件下沒有方案'; return; }
   const rx = realExact()[0];
-  if (rx) { $('passPriceLbl').textContent = `實際票價（${multi() ? '全部旅客合計' : '每人'}${hasRet() ? '來回' : '單程'}・含稅）`; $('passPrice').textContent = money(realTotal(rx)); $('passRange').textContent = `${alName(rx.al)} ${rx.al}${rx.fn}・${rx.tr || rx.rtr ? '轉機' : '直飛'}・${ago(FARES.index.updated)}搜尋到的價格`; return; }
+  if (rx) { $('passPriceLbl').textContent = `實際票價（${multi() ? '全部旅客合計' : '每人'}${hasRet() ? '來回總價' : '單程'}・稅費以結帳頁為準）`; $('passPrice').textContent = money(realTotal(rx)); $('passRange').textContent = `${alName(rx.al)} ${rx.al}${rx.fn}・${rx.tr || rx.rtr ? '轉機' : '直飛'}・${ago(FARES.index.updated)}搜尋到的價格`; return; }
   $('passPriceLbl').textContent = `參考估價（${multi() ? '全部旅客合計' : '每人'}${hasRet() ? '來回' : '單程'}・查無實際票價）`;
   $('passPrice').textContent = money(best.p.lo * PM());
   $('passRange').textContent = `區間 ${money(best.p.lo * PM())} – ${money(best.p.hi * PM())}・${best.A[0]}${best.opt.direct ? '直飛' : '經' + best.opt.via}`;
