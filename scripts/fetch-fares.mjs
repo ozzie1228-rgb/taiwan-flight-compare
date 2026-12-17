@@ -47,19 +47,27 @@ async function call(params, market) {
   return [];
 }
 
-// 依序嘗試市場（台灣優先）；第一個有資料的市場即採用
+// 先用第一個月探測哪個市場有資料（台灣優先），再用該市場抓完整 6 個月；都沒有就跳過，節省 API 呼叫
 async function fetchRoute(origin, q) {
-  for (const market of MARKETS) {
-    const rows = [];
-    for (const m of months) {
-      rows.push(...await call({ origin, destination: q, departure_at: m, return_at: m, one_way: 'false' }, market));
-      rows.push(...await call({ origin, destination: q, departure_at: m, return_at: nextMonth(m), one_way: 'false' }, market));
-      rows.push(...await call({ origin, destination: q, departure_at: m, one_way: 'false' }, market));
-      await sleep(120);
-    }
-    if (rows.length) return { market, rows };
+  let market = null;
+  for (const m of MARKETS) {
+    const probe = [
+      ...await call({ origin, destination: q, departure_at: months[1] || months[0], one_way: 'false' }, m),
+      ...await call({ origin, destination: q, departure_at: months[0], one_way: 'false' }, m),
+    ];
+    if (probe.length) { market = m; break; }
   }
-  return { market: null, rows: [] };
+  if (!market) return { market: null, rows: [] };
+  const rows = [];
+  for (const m of months) {
+    rows.push(...await call({ origin, destination: q, departure_at: m, return_at: m, one_way: 'false' }, market));
+    rows.push(...await call({ origin, destination: q, departure_at: m, return_at: nextMonth(m), one_way: 'false' }, market));
+    rows.push(...await call({ origin, destination: q, departure_at: m, one_way: 'false' }, market));
+    // 單程：one_way=true 且不帶 return_at
+    rows.push(...(await call({ origin, destination: q, departure_at: m, one_way: 'true' }, market)).filter(r => !r.return_at));
+    await sleep(120);
+  }
+  return { market, rows };
 }
 
 function compact(rows) {
