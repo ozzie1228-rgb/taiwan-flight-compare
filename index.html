@@ -200,7 +200,7 @@ button,select,input{font:inherit;color:inherit}
 .mtx button.real{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--band) 45%,transparent)}
  </style>
  <section class="wrap sec">
-  <div class="ph"><div><h2>實際票價與真實航班</h2><p>來源：Aviasales 使用者最近 48 小時實際搜尋到的票價；「以此價格前往訂購」會開啟同一行程，價格最接近本頁。票價隨時變動，以結帳頁為準</p></div></div>
+  <div class="ph"><div><h2>近期搜尋價格與真實航班</h2><p>來源：Aviasales 使用者近幾天實際搜尋到的票價快取，每天更新一次。航班是真的，但價格不是即時報價：最便宜的票常很快售完或漲價，點進平台看到的價格多半會比這裡高，請以結帳頁為準</p></div></div>
   <div class="card" id="realBox"></div>
  </section>
  <section class="wrap sec">
@@ -316,7 +316,7 @@ button,select,input{font:inherit;color:inherit}
   <div class="card panel recs" id="recs"></div>
  </section>
  <section class="wrap sec">
-  <div class="ph"><div><h2>前後 3 天價格比較</h2><p>綠色最便宜、藍色為目前選擇，點格子直接套用；有外框為實際票價，≈ 為估價</p></div></div>
+  <div class="ph"><div><h2>前後 3 天價格比較</h2><p>綠色最便宜、藍色為目前選擇，點格子直接套用；有外框為近期搜尋價，≈ 為估價</p></div></div>
   <div class="card panel" style="overflow-x:auto"><div id="mtx" style="min-width:520px"></div></div>
  </section>
  <section class="wrap sec duo" style="margin-bottom:24px">
@@ -324,7 +324,7 @@ button,select,input{font:inherit;color:inherit}
    <div class="ph"><div><h2>票價月曆</h2><p id="calHint"></p></div>
     <div class="nav"><button class="icon" id="calPrev" aria-label="上個月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg></button><b id="calLbl" class="num" style="min-width:96px;text-align:center"></b><button class="icon" id="calNext" aria-label="下個月"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
    <div class="cal" id="cal"></div>
-   <div class="legend"><span><i style="background:color-mix(in srgb,var(--low) 45%,var(--card))"></i>淡季</span><span><i style="background:color-mix(in srgb,var(--mid) 40%,var(--card))"></i>平季</span><span><i style="background:color-mix(in srgb,var(--high) 45%,var(--card))"></i>旺季</span><span><i style="background:var(--acc);border-radius:50%"></i>放假日</span><span>單位：千元；≈ 為估價，無符號為實際票價</span></div>
+   <div class="legend"><span><i style="background:color-mix(in srgb,var(--low) 45%,var(--card))"></i>淡季</span><span><i style="background:color-mix(in srgb,var(--mid) 40%,var(--card))"></i>平季</span><span><i style="background:color-mix(in srgb,var(--high) 45%,var(--card))"></i>旺季</span><span><i style="background:var(--acc);border-radius:50%"></i>放假日</span><span>單位：千元；≈ 為估價，無符號為近期搜尋價</span></div>
   </div>
   <div class="card panel">
    <div class="ph"><div><h2 id="yearTitle">年度走勢</h2><p>每月最便宜出發日的估價，點長條跳到該月</p></div></div>
@@ -1358,7 +1358,7 @@ function drawReal() {
     box.innerHTML = `<div class="rnote">${FARES.failed ? '這個網站還沒有實際票價資料，因此價格都是模型估價，會和訂購平台不同。設定好 Travelpayouts 權杖後，GitHub Actions 每天會自動抓取真實票價，這裡就會列出真實航班與可直接訂購的同價連結。' : '讀取中…'}</div>`;
     return;
   }
-  st.textContent = `實際票價資料更新於 ${ago(FARES.index.updated)}（Aviasales 最近 48 小時搜尋快取）`;
+  st.textContent = `票價快取抓取於 ${ago(FARES.index.updated)}：為 Aviasales 使用者近幾天搜尋到的價格，非即時報價`;
   if (!DEST[S.dest] || isOJ()) { box.innerHTML = `<div class="rnote">${isOJ() ? 'A 進 B 出行程沒有快取票價，請由下方通路查詢即時價格。' : ''}</div>`; return; }
   const k = rKey();
   if (!FARES.index.routes[k]) { box.innerHTML = `<div class="rnote">${ORIGINS[S.origin].short}—${DEST[S.dest].city}最近 48 小時沒有人搜尋，暫無實際票價；以下改列估價，請以訂購平台為準。</div>`; return; }
@@ -1376,12 +1376,12 @@ function drawReal() {
       <div><em>去程</em><b>${hm(t.dep.m)}</b> ${t.oa || S.origin} → <b>${hm(it.outArrLocal)}${plusDay(it.outArrLocal)}</b> ${t.da || ''} ${stops(t.tr)}</div>
       ${t.ret ? `<div><em>回程</em><b>${hm(t.ret.m)}</b> ${t.da || ''} → <b>${retArr ? hm(retArr.m) : '—'}</b>${retArr && retArr.d > t.ret.d ? '<sup>+1</sup>' : ''} ${t.oa || S.origin} ${stops(t.rtr)}</div>` : ''}
      </div>
-     <div class="price"><div class="num pv">${money(realTotal(t))}</div><div style="font-size:12.5px;color:var(--mute)">${multi() ? '全部旅客合計・' : ''}${bagFor(t.al) ? '含行李費・' : ''}實際票價</div></div>
-     <div class="go">${isNear ? `<button type="button" class="btn o" data-act="usedates" data-d="${t.dep.d}" data-r="${t.ret ? t.ret.d : ''}">改用這組日期</button>` : ''}<button type="button" class="btn" style="background:var(--band);color:#fff" data-ext="${lk}">以此價格前往訂購</button><button type="button" class="btn o" data-act="book" data-k="${t.al}" data-real="1">到台灣旅行社比價</button></div>
+     <div class="price"><div class="num pv">${money(realTotal(t))}</div><div style="font-size:12.5px;color:var(--mute)">${multi() ? '全部旅客合計・' : ''}${bagFor(t.al) ? '含行李費・' : ''}近期搜尋價</div></div>
+     <div class="go">${isNear ? `<button type="button" class="btn o" data-act="usedates" data-d="${t.dep.d}" data-r="${t.ret ? t.ret.d : ''}">改用這組日期</button>` : ''}<button type="button" class="btn" style="background:var(--band);color:#fff" data-ext="${lk}">到 Aviasales 看目前價格</button><button type="button" class="btn o" data-act="book" data-k="${t.al}" data-real="1">到台灣旅行社比價</button></div>
     </div>`;
   };
-  if (ex.length) box.innerHTML = `<div class="rhead2">這組日期找到 <b>${ex.length}</b> 個實際票價，點選可在時間軸看真實起降時間</div>` + ex.slice(0, 8).map(t => row(t, false)).join('');
-  else if (near.length) box.innerHTML = `<div class="rhead2">這組日期最近沒有搜尋紀錄；以下是前後 3 天內的實際票價</div>` + near.map(t => row(t, true)).join('');
+  if (ex.length) box.innerHTML = `<div class="rhead2">這組日期有 <b>${ex.length}</b> 筆近期搜尋價：航班是真的，價格是快取，點進平台看到的才是目前價格</div>` + ex.slice(0, 8).map(t => row(t, false)).join('');
+  else if (near.length) box.innerHTML = `<div class="rhead2">這組日期最近沒有搜尋紀錄；以下是前後 3 天內的近期搜尋價</div>` + near.map(t => row(t, true)).join('');
   else box.innerHTML = `<div class="rnote">這組日期前後 3 天都沒有實際票價紀錄，以下列出估價，請以訂購平台為準。</div>`;
 }
 function rows() {
@@ -1398,7 +1398,7 @@ function drawPass(list) {
   const st = $('passSeason'); st.className = 'tag ' + tagCls(se.type); st.textContent = `${se.label}・${se.why}`;
   if (!best) { $('passPrice').textContent = '—'; $('passRange').textContent = '此條件下沒有方案'; return; }
   const rx = realExact()[0];
-  if (rx) { $('passPriceLbl').textContent = `實際票價（${multi() ? '全部旅客合計' : '每人'}${hasRet() ? '來回總價' : '單程'}・稅費以結帳頁為準）`; $('passPrice').textContent = money(realTotal(rx)); $('passRange').textContent = `${alName(rx.al)} ${rx.al}${rx.fn}・${rx.tr || rx.rtr ? '轉機' : '直飛'}・${ago(FARES.index.updated)}搜尋到的價格`; return; }
+  if (rx) { $('passPriceLbl').textContent = `近期搜尋最低價（${multi() ? '全部旅客合計' : '每人'}${hasRet() ? '來回總價' : '單程'}）`; $('passPrice').textContent = money(realTotal(rx)); $('passRange').textContent = `${alName(rx.al)} ${rx.al}${rx.fn}・${rx.tr || rx.rtr ? '轉機' : '直飛'}・近幾天有人搜尋到的價格，現在可能已漲價或售完`; return; }
   $('passPriceLbl').textContent = `參考估價（${multi() ? '全部旅客合計' : '每人'}${hasRet() ? '來回' : '單程'}・查無實際票價）`;
   $('passPrice').textContent = money(best.p.lo * PM());
   $('passRange').textContent = `區間 ${money(best.p.lo * PM())} – ${money(best.p.hi * PM())}・${best.A[0]}${best.opt.direct ? '直飛' : '經' + best.opt.via}`;
@@ -1511,7 +1511,7 @@ function drawCal() {
     const sel = s === S.dep || (hasRet() && s === S.ret), inr = hasRet() && s > S.dep && s < S.ret;
     const h = holidayName(s), se = b ? b.p.season : null;
     const cls = ['day', sel ? 'sel' : se ? se.type : '', inr ? 'in' : '', b && (rm || b.p.lo) <= cheap ? 'cheap' : '', rm ? 'isreal' : 'isest'].join(' ');
-    return `<button type="button" class="${cls}" data-day="${s}" ${b ? '' : 'disabled'} title="${s}${h ? ' ' + h : ''}${rm ? ' 實際票價 ' + money(rm) : b ? ' 估價約 ' + money(b.p.lo) : ''}">${h ? '<i class="h"></i>' : ''}<span class="d">${d}</span><span class="pr">${s === S.dep ? '去程' : (hasRet() && s === S.ret) ? '回程' : b ? (rm ? '' : '≈') + ((rm || b.p.lo) / 1000).toFixed(1) + 'k' : ''}</span></button>`;
+    return `<button type="button" class="${cls}" data-day="${s}" ${b ? '' : 'disabled'} title="${s}${h ? ' ' + h : ''}${rm ? ' 近期搜尋價 ' + money(rm) : b ? ' 估價約 ' + money(b.p.lo) : ''}">${h ? '<i class="h"></i>' : ''}<span class="d">${d}</span><span class="pr">${s === S.dep ? '去程' : (hasRet() && s === S.ret) ? '回程' : b ? (rm ? '' : '≈') + ((rm || b.p.lo) / 1000).toFixed(1) + 'k' : ''}</span></button>`;
   }).join('');
   $('cal').innerHTML = html;
 }
@@ -1567,7 +1567,7 @@ function drawBoard(list) {
 }
 function drawDock(list) {
   const rx = realExact()[0];
-  if (rx) { $('dockLbl').textContent = `${alName(rx.al)}・實際票價`; $('dockPrice').textContent = money(realTotal(rx)); $('dockBtn').dataset.k = rx.al; $('dockBtn').dataset.real = '1'; return; }
+  if (rx) { $('dockLbl').textContent = `${alName(rx.al)}・近期搜尋價`; $('dockPrice').textContent = money(realTotal(rx)); $('dockBtn').dataset.k = rx.al; $('dockBtn').dataset.real = '1'; return; }
   $('dockBtn').dataset.real = '';
   const r = pickRow(list);
   $('dockLbl').textContent = r ? `${r.A[0]}${r.opt.direct ? '直飛' : '經' + r.opt.via}・${multi() ? '合計' : '每人'}` : '';
@@ -1583,7 +1583,7 @@ function openSheet(k, realAl) {
   $('sheetTitle').textContent = realAl ? `到旅行社比價・${r.A[0]}` : `訂購 ${r.A[0]}${r.opt.direct ? '直飛' : '（經' + r.opt.via + '）'}`;
   $('sheetSum').innerHTML = `<b>${ORIGINS[S.origin].short} → ${D.city}</b>・${fmtMD(S.dep)}${rt ? ' – ' + fmtMD(S.ret) : '（單程）'}<br>${whoTxt()}・${S.cabin === 'biz' ? '商務艙' : '經濟艙'}・${realAl ? '本頁實際票價' : '參考估價'} <b class="num">${money(r.p.lo * PM())}</b>${realAl ? '' : ' 起'}<br><span style="color:var(--mute);font-size:13px">旅行社各自報價，含不同票種、手續費與當下艙位，價格可能與本頁不同。</span>`;
   const LS = links(q(), r.opt);
-  if (rt0) LS.unshift({ k: 'Aviasales', t: '本頁實際票價的來源・開啟同一行程', u: 'https://www.aviasales.com' + rt0.link });
+  if (rt0) LS.unshift({ k: 'Aviasales', t: '本頁價格的來源・看此行程目前價格', u: 'https://www.aviasales.com' + rt0.link });
   GO = LS.map(l => l.u);
   $('sheetList').innerHTML = LS.map((l, i) => `<button type="button" class="ch ${i === 0 ? 'pri' : ''}" data-go="${i}"><b>${l.k}</b><span>${l.t}</span><i>前往 →</i></button>`).join('');
   $('sheet').hidden = false; $('sheet').querySelector('.ch').focus();
